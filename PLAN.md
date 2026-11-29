@@ -115,11 +115,11 @@ when it's ready, reading `CHANGES.md` on the way. What `pins` can't say:
 - **BRR, Tape, ducky, irma, like110, focusrite-ctrl** were born on the suite and hold no copies.
 - **vkro** (in the family from 2026-11-25) holds no copy of a suite crate since that day
   (`../Vkro.md`, steps 1 to 4).
-- **Dexter** is on `meter` (step 1); `ws`, `wav` and `http` are in PRs (#112 to #114, its step 2
-  to 4). Its `focusrite`, `jack`, `system` (the interfaces), `localtime`, `bay-core`, `bay-jack`,
-  `patch`, `mcu` and `surface` are second copies of suite crates by the "suite's half first"
-  decisions (2026-11-10 and 11), until its steps 7 to 11. (`mcu` and `surface`, less Dexter's
-  adapter, came in as `as-mcu` and `as-surface` on 2026-11-25.)
+- **Dexter** holds no copy, on its branch `family` (2026-11-29, `Dexter.md`, "The run"; its
+  draft PR #118), merged once Warren has tested the whole deck. Until then its `main` is on
+  `meter` alone. On the branch it takes `suite-light-panel` too: `dexter-kms` is in it, as
+  `crates/panel`. Its own JACK client, its server and its page stay its own (the run's R9 has
+  proposals for the last two, in Dexter's `docs/dev/`).
 - **dexter-place** holds `wav`, `flac`, `ws`, `meter`, `jack` (the keeper), its server's `http.rs`,
   and in `core` `conv.rs`, `opening.rs`, `tilt.rs`, `convert.rs` (a resampler of its own); in
   `library` `ir.rs`, the onset in `numbers.rs`, and its save-and-rename (`as-keep`).
@@ -127,8 +127,6 @@ when it's ready, reading `CHANGES.md` on the way. What `pins` can't say:
   `http.rs`, and `library/src/loudness.rs` (now `as-loudness`).
 - **dexter-scape** holds `wav`, `ws`, `meter`, `jack`, its server's `http.rs`; in `core` `seam.rs`,
   `tilt.rs`, draw and mix (`as-draw`); `module/src/carry.rs` (a tar of its own, now `as-tar`).
-- **dexter-kms** holds none: its WebSocket client, screen loop, snapshot harness, `Pen` and
-  palette went into the suites on 2026-11-07 (its `VENDORED.md`).
 
 Each tool's `VENDORED.md` says where its copies came from and how they've drifted. The rows for
 place, foley and scape were checked against the suite's crates on 2026-11-07 by module and
