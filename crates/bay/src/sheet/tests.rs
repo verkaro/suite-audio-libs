@@ -577,3 +577,36 @@ fn a_screens_own_grouping() {
     assert!(!linked(&b, "scape:out_L", "system:playback_1"));
     assert!(linked(&b, "scape:out_R", "system:playback_2") && linked(&b, "brr:out_2", "system:playback_2"));
 }
+
+/// A graph that can go away, as JACK's does when the server stops.
+struct Stops(Fake, Arc<Mutex<bool>>, u64);
+
+impl Backend for Stops {
+    fn snapshot(&mut self) -> Result<Snapshot, BackendError> {
+        match *self.1.lock().unwrap() {
+            true => Err(BackendError("stopped".into())),
+            false => self.0.snapshot(),
+        }
+    }
+    fn run(&mut self, snap: &Snapshot, plan: &Plan) -> Report {
+        self.0.run(snap, plan)
+    }
+    fn generation(&self) -> u64 {
+        // Moves once the graph has gone, so the sheet asks again.
+        self.2 + self.0.generation() + u64::from(*self.1.lock().unwrap())
+    }
+}
+
+#[test]
+fn the_last_graph_is_kept_when_the_backend_stops() {
+    let gone = Arc::new(Mutex::new(false));
+    let backend = Stops(Fake::from_fixture(DECK).unwrap(), gone.clone(), 0);
+    let mut s = Sheet::new(Box::new(backend), Grouping::Mono);
+    assert!(s.last_snapshot().port_named("dexter:in_01").is_none(), "none taken yet");
+    s.snapshot().unwrap();
+    *gone.lock().unwrap() = true;
+    assert!(s.snapshot().is_err());
+    let snap = s.last_snapshot();
+    let id = snap.port_named("dexter:in_01").expect("still there");
+    assert_eq!(snap.links_to(id).count(), 1);
+}

@@ -4,6 +4,13 @@ What changed in an interface or a behaviour, newest first: a line for each, nami
 what a tool has to do about it. Read it before moving a pin. Begun 2026-11-07; for before that,
 the git log.
 
+## 2026-11-29
+
+- `as-bay`: **`Sheet::last_snapshot()`**, new: the graph as it was last taken, without asking
+  the backend again, for Dexter's step 9. Dexter keeps its tracks' `out:` and its mixes from
+  the graph, and a JACK that has stopped must not read as one with nothing patched. Nothing for
+  a tool to do.
+
 ## 2026-11-27
 
 - `as-bay`: **studio names show:** `Session::names` takes a client's studio alias as its shown

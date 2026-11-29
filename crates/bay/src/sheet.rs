@@ -292,6 +292,13 @@ impl<R: Rules> Sheet<R> {
         Ok(&self.snap)
     }
 
+    /// The graph as it was last taken, the backend not asked again: for a tool that must
+    /// still answer when [`snapshot`](Self::snapshot) can't (JACK gone), so a stopped graph
+    /// doesn't read as one with nothing patched. Empty until one has been taken.
+    pub fn last_snapshot(&self) -> &Snapshot {
+        &self.snap
+    }
+
     /// Defines a tool's own names, from `bundle` and `alias` statements: a deck's tracks.
     /// All or nothing.
     pub fn define(&mut self, statement: &str) -> Result<(), Refused> {
