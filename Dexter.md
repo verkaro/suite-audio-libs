@@ -4,6 +4,203 @@ For Warren, written 2026-11-07 after Dexter's adoption was decided. A path to fo
 a step isn't started until the one before is done. Each step says what to do, what proves it,
 and what's yours to check by hand. Each session's opening prompt is ready to paste.
 
+## The run: Dexter brought up to the family (Warren, 2026-11-29)
+
+**This section is what a Dexter session follows.** Warren, 2026-11-29: Dexter is brought up to
+date with the suites, and its copies are resolved the family way, since it's a major component
+of the family. The checks that held #112 to #114 would be redundant, because the revised Dexter
+is tested again as a whole. The trim waits. His three choices that day: **one branch** with one
+draft PR, run without stopping; **dexter-kms comes in** as the last move; the **page and server**
+get proposals only. The rest of this section is the plan drawn from those, and his "go" accepts
+it.
+
+Where it differs from the steps below, from Dexter's `CLAUDE.md` ("Pace"; a PR a step) or from
+`docs/dev/TODO.md`, this wins, for this run only. The steps below stay as the detail of each
+move. Their "one PR", "go-ahead" and "Yours" lines don't apply.
+
+**To start** (Warren):
+
+```sh
+cd ~/Documents/Github/dexter-family && ./family.sh pull
+cd dexter && claude --add-dir ../suite-audio-libs --add-dir ../suite-light-panel --add-dir ../dexter-kms
+```
+
+Then say `go`. If a later session is needed, the same command and `go` again: it resumes from
+`dexter/docs/dev/TODO.md`.
+
+### What "go" authorizes
+
+- Without stopping between steps: the branch `family`, its commits and pushes, one draft PR to
+  `main`, and closing #112 to #114 as superseded, with a comment naming that PR.
+- Suite commits the moves need, each with its test and its `CHANGES.md` line, pushed before
+  Dexter's pin moves to them.
+- Installing the result, after the old binaries are saved (R8).
+- **Not:** merging to `main`, archiving a repository, removing `/usr/local/bin/dexter`, starting
+  or stopping a deck or jackd of Warren's, or writing to the Focusrite (no
+  `DEXTER_FOCUSRITE_TEST` or `SUITE_FOCUSRITE_TEST`).
+
+### Stop and ask only if
+
+- a reference or golden file would be rewritten, or `crates/project/testdata/rec` stops reading;
+- a test needs more than changed imports and names, beyond the changes listed below. A test that
+  moved with its crate is deleted only once the suite is seen to hold it;
+- the engine protocol or the page protocol would change in shape or version;
+- the suite needs a design decision (a new trait or a changed interface that another tool must
+  follow), or `family.sh check suite-audio-libs` fails in another tool because of this run;
+- a test that passed in R0 can't be made to pass, here or in CI;
+- `bench_convert` is outside the noise of PR #110's baseline and can't be fixed in the suite.
+
+Anything else is the session's to settle, and to say in the PR's description.
+
+**Changes already accepted,** each said in the PR's description and put on the test sheet:
+
+- jackd's log moves to `$XDG_STATE_HOME/jack/jackd.log`. `crates/engine/tests/jack.rs` and the
+  docs name the new path. The old log stays where it is.
+- The patch bay may show and stage shorter names, and a name that didn't resolve may now resolve
+  (`CHANGES.md`, 2026-11-27). Assertions on that text may change. The golden file holds no
+  staged line (checked 2026-11-29), so it shouldn't move, and the protocol's shape and version
+  don't.
+- A MIDI port that goes while being opened reads `Missing`, where it read `Failed`.
+- `as-focusrite`'s items marked *breaks* (`CHANGES.md`, 2026-11-10).
+
+### Every step
+
+- One or more commits a step, pushed. Green before the next: `cargo fmt --check`,
+  `cargo clippy --all-targets -- -D warnings`, `cargo test`, and CI on the draft PR.
+- CI runs neither JACK nor the browser, so run them here, on dummy servers of their own, after
+  any step that touches what they cover: `DEXTER_JACK_TEST=1 cargo test -p dexter-jack
+  -p dexter-engine`, `DEXTER_BROWSER_TEST=1 cargo test -p dexter --test page`, and the suite's
+  `SUITE_JACK_TEST=1` for each of its JACK crates Dexter takes.
+- `.cargo/config.toml` already exists, so `family.sh patches` adds nothing: write each new
+  crate's patch line by hand. `as-interfaces` brings `as-rawmidi`.
+- `Cargo.lock` is committed as a fresh clone resolves it (Dexter's `CLAUDE.md`, "The suite",
+  which also has the `skip-worktree` step; it wasn't set on `d9020` on 2026-11-29).
+- After a suite commit: `../family.sh check suite-audio-libs` before pushing. It can dirty
+  other tools' `Cargo.lock`: restore those that were clean before.
+- Each deleted copy gets its line in Dexter's `VENDORED.md` record and `CLAUDE.md` layout.
+- At each step's end, `docs/dev/TODO.md`'s "Where we left off", dated, says the last step done
+  and the next.
+
+**Little needs bringing back.** The suite's crates were taken at Dexter's `e98d44f`. Up to
+`main` at `5e43700`, the only change to a copy is #116's clippy fix in
+`crates/focusrite/src/tests.rs` (checked 2026-11-29). Diff each copy again before deleting it.
+
+### R0: before any code
+
+1. The family's repositories this run touches are clean and level with GitHub
+   (`../family.sh status`): `dexter`, both suites, `dexter-kms`. No other session is changing a
+   suite.
+2. Head `docs/dev/TODO.md` with this run. Strike "the Clarett 2Pre's interface is not complete"
+   as overtaken (Warren, 2026-11-11; R3 brings it). Point "dexter-kms comes into this
+   repository" here.
+3. Baseline on `main`, kept for the PR's description: `FAMILY_SLOW=1 cargo test`, the JACK and
+   browser tests above, and `bench_convert` beside PR #110's figure (if this is another machine,
+   take `main`'s own figure here). A failure already there is recorded, not hidden.
+
+### R1: #112 to #114 in
+
+Branch `family` from `main`, and merge `origin/suite-http`, which holds all three (it merged
+clean on 2026-11-29). Push, open the draft PR, then close #112 to #114. Their hand checks go to
+the sheet (R8).
+
+### R2: the pins to the suite's head, and `localtime`
+
+Read `CHANGES.md` from `debde16` to the head. Every `as-*` crate takes the same commit.
+`dexter-localtime` becomes `as-localtime`.
+
+### R3: Focusrite (step 7 below)
+
+`crates/focusrite` goes, onto `as-focusrite`. If its tests can do something on the interface
+that the suite's can't (`DEXTER_FOCUSRITE_PUT_BACK`), bring that into the suite first.
+
+### R4: jackd and the interfaces (step 8 below)
+
+`jackd.rs` becomes `as-jackd`, with `JackConfig` the re-export of `as_jackd::Settings`
+(`dexter.yaml` unchanged; `RFC-as-jackd.md`). `crates/system/src/interfaces.rs` becomes
+`as-interfaces`. Dexter's hand-written dummy servers in tests become `as_jackd::Dummy`. Dexter
+stops the deck's JACK as before, naming its engine's client to `stop`. Dexter's own JACK client
+stays Dexter's.
+
+**Step 10 below is dropped.** jackbay reads no rigs (2026-11-11, `../Jackbay.md`) and a rig
+stays Dexter's, so there's nothing of a rig for the suite to hold.
+
+### R5: the bay (step 9 below)
+
+`bay-core` and `bay-jack` go, onto `as-bay` and `as-bay-jack`. `crates/patch` becomes Dexter's
+`Rules` over `as_bay::sheet` (the guard, the loops and prints, the tracks' and mixes' bundles,
+`studio`, the protocol's types, the log). `graph.rs` stays (`RFC-as-bay.md`).
+
+### R6: the surface (step 11 below)
+
+`crates/mcu` goes, onto `as-mcu`. `crates/surface` becomes the adapter alone on `as-surface`:
+`Taper::DEXTER`, and the lock's path `<socket>.surface` (`CHANGES.md`, 2026-11-25). The crate is
+renamed `crates/faderport` (`dexter-faderport`), so it doesn't read as a copy. `dexter
+--surface` and its flags don't change.
+
+**Done when** `../family.sh copies` has no line for `dexter`, **and** `crates/bay-core`,
+`jackd.rs`, `interfaces.rs` and the sheet's half of `crates/patch` are gone. `copies` matches by
+name only and can't see those.
+
+### R7: dexter-kms comes in
+
+- With its history: `git subtree add --prefix=crates/kms ../dexter-kms main`, no `--squash`.
+  The PR is later merged with a merge commit, never squashed, or the history is lost. If
+  Dexter's workspace needs it laid out otherwise, rearrange in a commit after.
+- The package and binary stay `dexter-kms`, so muntin's entry doesn't change.
+- It joins the workspace: its dependencies in `[workspace.dependencies]`, `as-ws` at Dexter's
+  rev, `lp-*` all at `suite-light-panel`'s head (read its `CHANGES.md` from `4f2333d`). Its
+  `CLAUDE.md`, `README.md`, `VENDORED.md`, tests and CI fold into Dexter's.
+- From `../muntin/DexterKms.md`, asks 1 and 2 (`frame_key: true`, and `?` naming the key).
+  Anything else `CHANGES.md` offers a panel waits, unless the new pins require it.
+- The page protocol's "Clients" names the crate here.
+- `../dexter-kms` itself is only read. Its snapshot tests prove the move; compare a snapshot
+  of each screen before and after.
+
+### R8: close
+
+- Dexter's `CLAUDE.md` names no copies: "The suite", the layout, the commands, the rule that the
+  bay is changed here (now in the suite). `PLAN.md` here ("Where each tool stands") says the
+  same.
+- **One test sheet,** `docs/dev/FAMILY-CHECKS.md`, in place of `SUITE-CHECKS.md`: what Warren
+  checks on the whole revised deck. It takes in `SUITE-CHECKS.md`'s open lines, each step's
+  "Yours" below, the accepted changes above, the panel on the real screen, and Dexter's lines in
+  `../HANDOFFS.md`, "Warren's gates". Group it by what's needed: the Clarett, the 18i20 (in
+  storage), the FaderPort, a second machine on the LAN, a console. Include how to go back to the
+  old binaries.
+- `FAMILY_SLOW=1 cargo test`, the JACK and browser tests, a fresh clone that builds
+  `--locked`, CI green. `../family.sh ci` says Dexter's ok.
+- Save the installed binaries, never over an earlier save: what `command -v dexter` finds into
+  `~/.local/state/dexter/dexter.before-family`, and `dexter-kms` likewise. Then `cargo install
+  --locked --path <crate> --root ~/.local` for `dexter` and `dexter-kms`. On `d9020` on
+  2026-11-29, `dexter` was `/usr/local/bin/dexter` (pre-suite, 2026-10-08), and
+  `~/.local/bin` came first on `PATH`.
+- A line in `../HANDOFFS.md`, "For Dexter": the run done, the sheet waiting, and that the
+  family's session has to take `dexter-kms` out of `family.sh` and the table once it's archived.
+
+### R9: the proposals, then stop
+
+Documents only, in Dexter's `docs/dev/`, each with recommendations and questions:
+
+1. **The server onto `as-serve`.** It takes `GET` and `HEAD` only and sends text, where Dexter
+   has `POST /api/cmd`, a streamed upload and binary meter frames. It drops a frame for a slow
+   page too, against the family's "close a client that falls behind".
+2. **The page onto `as-page-kit`** (step 6 below): what each has that the other lacks, with the
+   browser test and the Nexus 7's old Chromium as limits.
+3. **Smaller overlaps:** Dexter's write-and-rename and exclusive creates beside `as-keep`, and
+   anything else the run found twice.
+
+Commit them to `family`, and stop. Say what's on the test sheet.
+
+### After Warren's test
+
+On his word: fix what failed, then merge the PR with a merge commit. Archiving
+`verkaro/dexter-kms` on GitHub is asked for on its own. **Not in this run:** the trim, Dexter's
+open handoff asks and surface asks, the family's keys and `--tty`'s command bar, the waveform.
+
+---
+
+## The path as first written (2026-11-07)
+
 What was found when this was written (Dexter at `c7ebba3`, the suite at `a176062`):
 
 | Dexter's copy | The suite's | How far apart |
@@ -22,7 +219,7 @@ What was found when this was written (Dexter at `c7ebba3`, the suite at `a176062
 2. **Push the suite.** Done 2026-11-07: the suite is on GitHub (the only remote now), so a
    Dexter pin can name any commit on its `main`.
 3. **One Dexter session, docs only, as a PR.** Started from Dexter's folder:
-   `cd ~/Documents/Github/dexter && claude --add-dir ../suite-audio-libs`. It does four things:
+   `cd ~/Documents/Github/dexter-family/dexter && claude --add-dir ../suite-audio-libs`. It does four things:
    - **Rule: the suite.** `docs/dev/PLAN.md` section 6 and `CLAUDE.md` say "a clone from GitHub
      builds with nothing else" (2026-09-29). It becomes "a clone builds with the network: the
      suite is fetched, pinned" (Warren, 2026-11-07). The bay's vendoring stays as it is: bay-rs
@@ -58,7 +255,7 @@ What was found when this was written (Dexter at `c7ebba3`, the suite at `a176062
 ## How every step after runs
 
 - Open the session from Dexter's folder, with the suite beside it:
-  `cd ~/Documents/Github/dexter && claude --add-dir ../suite-audio-libs`
+  `cd ~/Documents/Github/dexter-family/dexter && claude --add-dir ../suite-audio-libs`
 - **The suite first, if needed.** Anything Dexter's copy has that the suite lacks goes into the
   suite as a suite commit with a test, and is pushed.
 - **Then Dexter, as one PR:**
