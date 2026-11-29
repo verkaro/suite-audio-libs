@@ -3,6 +3,7 @@
 For Warren, written 2026-11-07 after Dexter's adoption was decided. A path to follow in order:
 a step isn't started until the one before is done. Each step says what to do, what proves it,
 and what's yours to check by hand. Each session's opening prompt is ready to paste.
+**Since 2026-11-29, "The run" below governs, and the steps are its detail.**
 
 ## The run: Dexter brought up to the family (Warren, 2026-11-29)
 
@@ -91,8 +92,8 @@ Anything else is the session's to settle, and to say in the PR's description.
    (`../family.sh status`): `dexter`, both suites, `dexter-kms`. No other session is changing a
    suite.
 2. Head `docs/dev/TODO.md` with this run. Strike "the Clarett 2Pre's interface is not complete"
-   as overtaken (Warren, 2026-11-11; R3 brings it). Point "dexter-kms comes into this
-   repository" here.
+   as overtaken (Warren, 2026-11-11; R3 brings it). Point "dexter-kms comes into this repository"
+   here, its `crates/kms` now `crates/panel` (R7).
 3. Baseline on `main`, kept for the PR's description: `FAMILY_SLOW=1 cargo test`, the JACK and
    browser tests above, and `bench_convert` beside PR #110's figure (if this is another machine,
    take `main`'s own figure here). A failure already there is recorded, not hidden.
@@ -143,7 +144,9 @@ name only and can't see those.
 
 ### R7: dexter-kms comes in
 
-- With its history: `git subtree add --prefix=crates/kms ../dexter-kms main`, no `--squash`.
+- With its history: `git subtree add --prefix=crates/panel ../dexter-kms main`, no `--squash`.
+  (Not `crates/kms`: `family.sh copies` would read that as a copy of `lp-kms`, and it passes
+  over `crates/panel`.)
   The PR is later merged with a merge commit, never squashed, or the history is lost. If
   Dexter's workspace needs it laid out otherwise, rearrange in a commit after.
 - The package and binary stay `dexter-kms`, so muntin's entry doesn't change.
@@ -161,6 +164,7 @@ name only and can't see those.
 - Dexter's `CLAUDE.md` names no copies: "The suite", the layout, the commands, the rule that the
   bay is changed here (now in the suite). `PLAN.md` here ("Where each tool stands") says the
   same.
+  `docs/dev/PLAN.md` section 6, item 7, still says the bay stays vendored: bring it into step.
 - **One test sheet,** `docs/dev/FAMILY-CHECKS.md`, in place of `SUITE-CHECKS.md`: what Warren
   checks on the whole revised deck. It takes in `SUITE-CHECKS.md`'s open lines, each step's
   "Yours" below, the accepted changes above, the panel on the real screen, and Dexter's lines in
@@ -168,7 +172,7 @@ name only and can't see those.
   storage), the FaderPort, a second machine on the LAN, a console. Include how to go back to the
   old binaries.
 - `FAMILY_SLOW=1 cargo test`, the JACK and browser tests, a fresh clone that builds
-  `--locked`, CI green. `../family.sh ci` says Dexter's ok.
+  `--locked`, CI green. `../family.sh ci` says Dexter's ok, and `../family.sh copies` still has no line for it after R7.
 - Save the installed binaries, never over an earlier save: what `command -v dexter` finds into
   `~/.local/state/dexter/dexter.before-family`, and `dexter-kms` likewise. Then `cargo install
   --locked --path <crate> --root ~/.local` for `dexter` and `dexter-kms`. On `d9020` on
@@ -193,7 +197,9 @@ Commit them to `family`, and stop. Say what's on the test sheet.
 
 ### After Warren's test
 
-On his word: fix what failed, then merge the PR with a merge commit. Archiving
+On his word: fix what failed, then merge the PR with a merge commit (`gh pr merge --merge`).
+GitHub also offers squash and rebase on this repository (checked 2026-11-29): either would lose
+dexter-kms's history. Archiving
 `verkaro/dexter-kms` on GitHub is asked for on its own. **Not in this run:** the trim, Dexter's
 open handoff asks and surface asks, the family's keys and `--tty`'s command bar, the waveform.
 
