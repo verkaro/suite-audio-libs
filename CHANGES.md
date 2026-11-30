@@ -4,6 +4,15 @@ What changed in an interface or a behaviour, newest first: a line for each, nami
 what a tool has to do about it. Read it before moving a pin. Begun 2026-11-07; for before that,
 the git log.
 
+## 2026-11-30
+
+- `as-wav`: **the reader finds the audio as it did when it came from dexter-foley**, found on
+  foley's move. Since it learnt to keep other chunks (2026-11-01), a RIFF size that stopped short
+  of the `data` chunk read as "no audio data"; a second `data` chunk replaced the first; and a
+  `fmt ` after the audio changed the format, or gave one to a file that had none before it. Now
+  the audio is looked for whatever the RIFF size says, and the first `data` and the `fmt `
+  before it stand. Every file written well reads as before: nothing for a tool to do.
+
 ## 2026-11-29
 
 - `as-measure`: **truer** (Warren, 2026-11-29: the sweep measurement "as accurate and true to

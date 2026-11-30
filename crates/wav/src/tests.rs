@@ -568,3 +568,40 @@ fn a_processed_bext_clears_what_described_the_original() {
     assert!(out[348..412].iter().all(|&v| v == 0));
     assert_eq!(i16::from_le_bytes([out[412], out[413]]), 0x7FFF);
 }
+
+#[test]
+fn the_audio_is_found_whatever_the_riff_size_says() {
+    let dir = TempDir::new("riffshort");
+    let data: Vec<u8> = [0i16, 1000, -1000].iter().flat_map(|v| v.to_le_bytes()).collect();
+    let good = riff(&[(b"fmt ", fmt_chunk(1, 1, 48_000, 16)), (b"data", data)]);
+    // A size that stops short of the data chunk, or says almost nothing.
+    for said in [4u32, 28] {
+        let mut bytes = good.clone();
+        bytes[4..8].copy_from_slice(&said.to_le_bytes());
+        let r = Reader::open_any(write(&dir, &bytes)).unwrap();
+        assert_eq!((r.frames(), r.channels(), r.bits()), (3, 1, 16), "RIFF says {said}");
+    }
+}
+
+#[test]
+fn the_first_audio_and_its_format_stand() {
+    let dir = TempDir::new("firstdata");
+    let data: Vec<u8> = [0i16, 1000, -1000].iter().flat_map(|v| v.to_le_bytes()).collect();
+    // A second `data` and a second `fmt ` after the audio change nothing.
+    let r = Reader::open_any(write(
+        &dir,
+        &riff(&[
+            (b"fmt ", fmt_chunk(1, 1, 48_000, 16)),
+            (b"data", data.clone()),
+            (b"fmt ", fmt_chunk(1, 2, 44_100, 24)),
+            (b"data", vec![9; 2]),
+        ]),
+    ))
+    .unwrap();
+    assert_eq!((r.frames(), r.channels(), r.bits(), r.rate()), (3, 1, 16, 48_000));
+    assert!(r.chunks().unwrap().is_empty());
+    // A format only after the audio isn't taken: the file is refused.
+    let path = dir.path("late.wav");
+    fs::write(&path, riff(&[(b"data", data), (b"fmt ", fmt_chunk(1, 1, 48_000, 16))])).unwrap();
+    assert!(Reader::open_any(&path).is_err());
+}

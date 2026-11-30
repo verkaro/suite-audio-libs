@@ -388,16 +388,19 @@ impl Reader {
         let mut others = vec![];
         // Chunks are read only as far as the RIFF header says the file goes: past it lie a
         // recorder's padding, or audio written after the header's last update (a crash), and
-        // neither is a chunk. A header that says nothing (never synced) ends at the data.
+        // neither is a chunk. A header that says nothing (never synced) ends at the data. Until
+        // the audio is found, the header's size isn't believed: a wrong one never hides it.
         let riff = u32::from_le_bytes(hdr[4..8].try_into().unwrap()) as u64;
         let end = if riff == 0 { size } else { size.min(8 + riff) };
         let mut off = 12u64;
-        while off + 8 <= end {
+        while off + 8 <= size && (off + 8 <= end || data.is_none()) {
             let mut ch = [0u8; 8];
             f.read_exact_at(&mut ch, off)?;
             let mut len = u32::from_le_bytes(ch[4..].try_into().unwrap()) as u64;
             let body = off + 8;
             match &ch[..4] {
+                // The first audio and the format before it stand.
+                b"fmt " | b"data" if data.is_some() => {}
                 b"fmt " => {
                     let mut fm = [0u8; 40];
                     let n = len.min(40).min(size - body) as usize;
