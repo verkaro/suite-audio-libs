@@ -7,6 +7,9 @@ and what's yours to check by hand. Each session's opening prompt is ready to pas
 
 ## The run: Dexter brought up to the family (Warren, 2026-11-29)
 
+**Done and merged 2026-11-29** (`../HANDOFFS.md`, "For Dexter"). What follows is the record, and
+its "go" is spent.
+
 **This section is what a Dexter session follows.** Warren, 2026-11-29: Dexter is brought up to
 date with the suites, and its copies are resolved the family way, since it's a major component
 of the family. The checks that held #112 to #114 would be redundant, because the revised Dexter
