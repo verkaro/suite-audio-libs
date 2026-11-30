@@ -20,8 +20,9 @@ the git log.
   still goes whole, and two are only averaged. With nothing spoiled the IR is the plain average,
   to the bit. `Found` gains `share` and `spoiled` (where, in the recording), `Take` gains
   `pre`, `quieter` (how far under one sweep's noise the IR's is) and `harmonic_lead` is new.
-  It takes memory: about 30 MB a second of sweep and window, a sweep, a channel, at 96 kHz,
-  less in proportion at lower rates. No tool is on it yet.
+  It takes memory: measured on the default plan (four sweeps of 10 s) at 96 kHz, about 1.2 GB
+  at its most in M-S (the test, its made-up recording with it) and 0.9 GB in mono. It grows
+  with the sweeps' length and count. No tool was on it yet.
 - `as-measure`: `lead` and `harmonic_lead` are named from the crate's top; a slice 100 dB under
   what's there on average is never counted as spoiled, so a digital copy, whose sweeps differ
   only by their rounding, has nothing left out. irma-sweep is on it: nothing else to do.
