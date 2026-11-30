@@ -73,8 +73,8 @@ Since then, from Tape and ducky: `loudness`, `biquad`, `snapshot`, `envelope`, `
 2. **Moving in.** BRR was built on the suite from its first step, and Tape and ducky after it.
    **Dexter adopts the suite** (Warren, 2026-11-07). Dexter and place move over one crate at a
    time through their own sessions, each move a handoff, so neither is disturbed mid-work.
-   **After Dexter: dexter-foley.** dexter-place and dexter-scape are held as they are, with no
-   suite move, until it's decided whether they retire (Warren, 2026-11-11, `../CLAUDE.md`; this
+   **After Dexter: dexter-foley** (Dexter's move done 2026-11-29). dexter-place and
+   dexter-scape are held as they are, with no suite move, until it's decided whether they retire (Warren, 2026-11-11, `../CLAUDE.md`; this
    overturns 2026-11-07's place, foley, scape).
 3. **A clone builds with the network**, not with nothing else: cargo fetches the pinned suite.
    That's fine for public code.
