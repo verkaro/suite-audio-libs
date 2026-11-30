@@ -343,6 +343,28 @@ fn tags_are_put_on_a_stream_in_memory() {
 }
 
 #[test]
+fn a_journal_line_escapes_as_serde_json_did() {
+    // Every character under a space, the quote and the backslash, as serde_json wrote them, since
+    // the journals dexter-foley began were written by it.
+    let after: String = (0u8..0x20).chain([b'"', b'\\', 0x7F]).map(char::from).collect();
+    let e = journal::Entry {
+        when: "w".into(),
+        file: "f".into(),
+        serial: None,
+        how: How::new("set"),
+        changes: vec![Change { field: "A".into(), before: vec![], after: vec![after] }],
+    };
+    let want = concat!(
+        r#"\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f"#,
+        r#"\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f"#,
+        r#"\"\\"#,
+        "\u{7f}"
+    );
+    assert!(e.line().contains(&format!(r#""after":["{want}"]"#)), "{}", e.line());
+    assert_eq!(journal::Entry::parse(&e.line()).unwrap(), e);
+}
+
+#[test]
 fn a_journal_line_keeps_awkward_text() {
     let c = Change {
         field: "NOTES".into(),

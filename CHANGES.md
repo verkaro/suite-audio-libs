@@ -6,6 +6,9 @@ the git log.
 
 ## 2026-11-30
 
+- `as-flac`: a backspace or form feed in a tag is journalled as `\b` and `\f`, as `serde_json`
+  wrote them for dexter-foley, where it wrote `\u0008` and `\u000c`: the 2026-11-09 entry's
+  "byte for byte" now holds. Either reads the same. Nothing for a tool to do.
 - `as-wav`: **the reader finds the audio as it did when it came from dexter-foley**, found on
   foley's move. Since it learnt to keep other chunks (2026-11-01), a RIFF size that stopped short
   of the `data` chunk read as "no audio data"; a second `data` chunk replaced the first; and a
