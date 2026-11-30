@@ -528,6 +528,16 @@ fn a_sweep_spoiled_throughout_is_left_out_whole() {
     assert!(off(&t) < off(&base) + 2.0, "{:.1} against {:.1} dB", off(&t), off(&base));
 }
 
+/// A recording down a wire, its sweeps the same but for their rounding: nothing is left out.
+#[test]
+fn a_perfect_recording_has_nothing_left_out() {
+    let plan = Plan::new(3.0, 4, 2.0, 48000).unwrap();
+    let q = 8_388_607.0;
+    let wire: Vec<f32> = plan.samples().iter().map(|v| (v * q).round() / q).collect();
+    let t = make(&[wire], 48000, &plan, Mics::Mono).unwrap().remove(0);
+    assert!(t.sweeps.iter().all(|s| s.used && s.share == 0.0), "{:?}", t.sweeps);
+}
+
 /// With two sweeps neither can be trusted over the other: nothing is left out.
 #[test]
 fn two_sweeps_are_only_averaged() {

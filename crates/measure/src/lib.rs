@@ -30,7 +30,7 @@ mod slices;
 pub mod sweep;
 
 pub use deconvolve::{Inverse, band};
-pub use make::{Found, Mics, Take, Trimmed, make};
+pub use make::{Found, Mics, Take, Trimmed, harmonic_lead, lead, make};
 pub use sweep::{Plan, Sweep};
 
 #[cfg(test)]

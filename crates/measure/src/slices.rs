@@ -28,6 +28,9 @@ const HAIR: f64 = 1e-6;
 const SHOWN: f64 = 0.01;
 /// Spoiled stretches closer than this are said as one, seconds.
 const TOGETHER: f64 = 0.1;
+/// Nor when it's this far under what's there on average (−100 dB): in digital silence the
+/// sweeps differ only by their rounding.
+const ROUNDING: f64 = 1e-10;
 /// A slice's length, seconds, taken up to a power of two samples; they overlap by three quarters.
 const SLICE: f64 = 0.04;
 /// How much is averaged to say how far a sweep is: frames and bins each side.
@@ -185,12 +188,13 @@ pub(crate) fn clean(
     // How much of each sweep's difference was left out, frame by frame.
     let mut in_frame = vec![vec![0.0f64; frames]; sweeps];
     let mut order: Vec<usize> = (0..sweeps).collect();
+    let floor = (ROUNDING * there.iter().sum::<f64>() / cells as f64).max(1e-30);
     for cell in 0..cells {
         let (t, k) = (cell / bins, cell % bins);
         if !inside[k] {
             continue;
         }
-        let bar = (FAR * usual[cell]).max(HAIR * there[cell]).max(1e-30);
+        let bar = (FAR * usual[cell]).max(HAIR * there[cell]).max(floor);
         if near.iter().all(|s| s[cell] <= bar) {
             continue;
         }

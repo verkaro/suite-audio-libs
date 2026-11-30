@@ -22,6 +22,9 @@ the git log.
   `pre`, `quieter` (how far under one sweep's noise the IR's is) and `harmonic_lead` is new.
   It takes memory: about 30 MB a second of sweep and window, a sweep, a channel, at 96 kHz,
   less in proportion at lower rates. No tool is on it yet.
+- `as-measure`: `lead` and `harmonic_lead` are named from the crate's top; a slice 100 dB under
+  what's there on average is never counted as spoiled, so a digital copy, whose sweeps differ
+  only by their rounding, has nothing left out. irma-sweep is on it: nothing else to do.
 - `as-measure`, new (`irma-sweep`'s step 1, `../IrmaSweep.md`): dexter-place's measuring, moved
   in. `Sweep`, the sweep as a function of time; `Plan`, the file played in a room (a file place
   wrote is still known by `Plan::of`); `Inverse`, the suite's one deconvolution; `make`, the IR
