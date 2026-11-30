@@ -38,6 +38,8 @@ struct Session<P: Player> {
     active: Active<P>,
     notices: Arc<Notices<Status>>,
     handle: Handle<P>,
+    /// The player's [`Player::when_lost`].
+    lost: Option<Box<dyn FnOnce() + Send>>,
 }
 
 impl<P: Player> Session<P> {
@@ -46,7 +48,9 @@ impl<P: Player> Session<P> {
         let reg =
             |name: &str| client.register_port(name, AudioOut::default()).map_err(|e| format!("{name}: {e}"));
         let out = [reg(OUT[0])?, reg(OUT[1])?];
-        let (rt, handle) = pair((k.make)(client.sample_rate()));
+        let player = (k.make)(client.sample_rate());
+        let lost = player.when_lost();
+        let (rt, handle) = pair(player);
         let handler = Handler { out, rt };
         lock_memory(|m| k.note(m));
         let notices = Notices::new(k.status.clone());
@@ -58,7 +62,7 @@ impl<P: Player> Session<P> {
         k.status.period.store(period, Ordering::Relaxed);
         k.status.attached.store(true, Ordering::Release);
         k.note(&format!("attached to JACK: {rate} Hz, {period} frames"));
-        Ok(Session { active, notices, handle })
+        Ok(Session { active, notices, handle, lost })
     }
 
     /// Keeps the client until it's stopped or JACK goes away.
@@ -75,6 +79,9 @@ impl<P: Player> Session<P> {
                 return;
             }
             if self.notices.shut.load(Ordering::Acquire) {
+                if let Some(lost) = self.lost.take() {
+                    lost();
+                }
                 k.status.attached.store(false, Ordering::Release);
                 k.note("JACK went away; waiting for it to come back");
                 // The server is gone: closing would wait on it.

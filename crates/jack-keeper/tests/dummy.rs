@@ -6,7 +6,7 @@
 //! The server is `as_jackd::Dummy`'s, `keepertest-<pid>`, stopped by its own pid.
 
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::Duration;
 
 use as_jack_keeper::{Audio, Player, links};
@@ -58,8 +58,8 @@ fn near(v: f32, want: f32) -> bool {
     (v - want).abs() < 1e-6
 }
 
-/// A steady value, left, and its opposite, right.
-struct Steady(f32);
+/// A steady value, left, and its opposite, right; and the flag it's to raise if JACK goes.
+struct Steady(f32, Arc<AtomicBool>);
 
 impl Player for Steady {
     type In = f32;
@@ -73,6 +73,10 @@ impl Player for Steady {
     }
     fn done(&mut self) -> Option<()> {
         None
+    }
+    fn when_lost(&self) -> Option<Box<dyn FnOnce() + Send>> {
+        let lost = self.1.clone();
+        Some(Box::new(move || lost.store(true, Ordering::Release)))
     }
 }
 
@@ -93,7 +97,9 @@ fn on_a_dummy_server() {
     let to = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     let both = || links("keeper", &to(&["probe:in_L"]), &to(&["probe:in_R"]));
 
-    let audio = Audio::jack("keeper", both(), |_| Steady(0.0));
+    let lost = Arc::new(AtomicBool::new(false));
+    let l2 = lost.clone();
+    let audio = Audio::jack("keeper", both(), move |_| Steady(0.0, l2.clone()));
     assert!(eventually(secs(5), || audio.attached()), "attached");
     assert_eq!(audio.rate(), 48_000);
     assert!(eventually(secs(3), || connected("keeper:out_L", "probe:in_L")
@@ -117,8 +123,11 @@ fn on_a_dummy_server() {
 
     // The server stops under it, and starts again: it reattaches by itself, with a new player,
     // silent until sent something.
+    assert!(!lost.load(Ordering::Acquire));
     jackd.stop();
     assert!(eventually(secs(5), || !audio.attached()), "noticed JACK going away");
+    assert!(lost.load(Ordering::Acquire), "the player's told, before attached says false");
+    lost.store(false, Ordering::Release);
     // The probe went with it: closing it would wait on a server that's gone.
     std::mem::forget(pr.take());
     let mut jackd = Dummy::start(TOOL);
@@ -131,6 +140,7 @@ fn on_a_dummy_server() {
     assert!(eventually(secs(3), || near(get(&cells[0]), 0.25)), "playing again: {}", get(&cells[0]));
 
     audio.stop();
+    assert!(!lost.load(Ordering::Acquire), "closing isn't losing");
     assert!(eventually(secs(3), || !exists("keeper:out_L")), "closed");
     drop(pr2);
     jackd.stop();

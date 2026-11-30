@@ -6,6 +6,12 @@ the git log.
 
 ## 2026-11-30
 
+- `as-jack-keeper`: **`Player` gains three methods, each with a default that changes nothing**,
+  for dexter-foley's move, none called on JACK's thread: `supersedes(new, waiting)`, whether a
+  message just sent takes the place of one not yet handed to the player (by default every one
+  arrives); `when_lost()`, asked of each new player, what to run if JACK goes away under it,
+  before `attached()` says false; and `say(client, line)`, how the keeper's lines reach stderr
+  (by default `client: line`). Nothing for a tool to do.
 - `as-flac`: a backspace or form feed in a tag is journalled as `\b` and `\f`, as `serde_json`
   wrote them for dexter-foley, where it wrote `\u0008` and `\u000c`: the 2026-11-09 entry's
   "byte for byte" now holds. Either reads the same. Nothing for a tool to do.

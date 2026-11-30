@@ -75,3 +75,61 @@ fn the_simulation_plays_what_its_sent_and_hands_back_what_its_done_with() {
     assert_eq!(ports[0].name, "system:playback_1");
     audio.stop();
 }
+
+/// A player whose every message takes the place of those waiting, and who says its own lines.
+struct Latest;
+
+static SAID: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+impl Player for Latest {
+    type In = u32;
+    type Out = ();
+    fn take(&mut self, _: u32) {}
+    fn period(&mut self, _: &mut [f32], _: &mut [f32]) {}
+    fn done(&mut self) -> Option<()> {
+        None
+    }
+    fn supersedes(_: &u32, _: &u32) -> bool {
+        true
+    }
+    fn say(client: &str, line: &str) {
+        SAID.lock().unwrap().push(format!("{client} says {line}"));
+    }
+}
+
+/// What waits for the player after these are sent, and the keeper that holds them.
+fn waiting<P: Player>(send: impl IntoIterator<Item = P::In>, make: fn() -> P) -> Keeper<P> {
+    let (tx, rx) = channel();
+    let mut k = Keeper {
+        name: "tool".into(),
+        status: Arc::default(),
+        stop: Arc::default(),
+        rx,
+        links: BTreeSet::new(),
+        waiting: VecDeque::new(),
+        make: Box::new(move |_| make()),
+    };
+    for m in send {
+        tx.send(Msg::Play(m)).unwrap();
+    }
+    k.wait(Duration::ZERO);
+    k
+}
+
+#[test]
+fn a_message_waits_unless_the_player_says_a_later_one_takes_its_place() {
+    let k = waiting([(0.1, None), (0.2, None), (0.3, None)], || Steady {
+        value: 0.0,
+        last: Arc::default(),
+        done: None,
+    });
+    assert_eq!(k.waiting.iter().map(|m| m.0).collect::<Vec<_>>(), [0.1, 0.2, 0.3]);
+    let k = waiting([1, 2, 3], || Latest);
+    assert_eq!(k.waiting, [3]);
+}
+
+#[test]
+fn the_keepers_lines_are_said_as_the_player_says_them() {
+    waiting([], || Latest).note("attached");
+    assert_eq!(*SAID.lock().unwrap(), ["tool says attached"]);
+}

@@ -9,7 +9,9 @@
 //! what's [`Audio::send`]t reaches it through a ring, and what it's done with comes back through
 //! another, to be dropped on the keeper's thread. What's sent while JACK is away is dropped:
 //! nothing plays when it comes back unasked. `--sim` ([`Audio::sim`]) runs the same player on a
-//! timer, with a graph of its own.
+//! timer, with a graph of its own. A player may also say that a message supersedes ones still
+//! waiting ([`Player::supersedes`]), be told when JACK goes away from under it
+//! ([`Player::when_lost`]), and say the keeper's lines its own way ([`Player::say`]).
 
 use std::collections::{BTreeSet, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
@@ -50,6 +52,28 @@ pub trait Player: Send + 'static {
     fn period(&mut self, l: &mut [f32], r: &mut [f32]);
     /// Something it's done with, if any.
     fn done(&mut self) -> Option<Self::Out>;
+
+    // The three below are not called on JACK's thread.
+
+    /// Whether `new`, just sent, takes the place of `waiting`, sent before it and not yet handed
+    /// to the player: if so `waiting` is dropped, on the keeper's thread. By default nothing is,
+    /// and every message arrives, in order.
+    fn supersedes(_new: &Self::In, _waiting: &Self::In) -> bool {
+        false
+    }
+
+    /// Asked of each new player before it plays: what to do if JACK goes away from under it,
+    /// since the player can't be reached then. It's run on the keeper's thread, before
+    /// [`Audio::attached`] says false. Not run when the client is closed by [`Audio::stop`].
+    fn when_lost(&self) -> Option<Box<dyn FnOnce() + Send>> {
+        None
+    }
+
+    /// Says a line of the keeper's, on stderr: under the client's name, unless the tool's own is
+    /// another.
+    fn say(client: &str, line: &str) {
+        eprintln!("{client}: {line}");
+    }
 }
 
 /// A port of the graph that takes audio in, other than the client's own: somewhere the outputs
@@ -330,7 +354,10 @@ impl<P: Player> Keeper<P> {
                 cuts.get_or_insert_default().extend(k.links.difference(&new).cloned());
                 k.links = new;
             }
-            Msg::Play(m) => k.waiting.push_back(m),
+            Msg::Play(m) => {
+                k.waiting.retain(|w| !P::supersedes(&m, w));
+                k.waiting.push_back(m);
+            }
         };
         take(self, first);
         while let Ok(m) = self.rx.try_recv() {
@@ -367,8 +394,8 @@ impl<P: Player> Keeper<P> {
         }
     }
 
-    /// A note on stderr, under the client's name.
+    /// A note on stderr, as the player says it.
     fn note(&self, msg: &str) {
-        eprintln!("{}: {msg}", self.name);
+        P::say(&self.name, msg);
     }
 }
