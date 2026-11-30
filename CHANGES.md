@@ -6,6 +6,22 @@ the git log.
 
 ## 2026-11-29
 
+- `as-measure`: **truer** (Warren, 2026-11-29: the sweep measurement "as accurate and true to
+  itself as possible"), measured on synthetic rooms known exactly, 30 Hz to 18 kHz. The uncut
+  IR was never closer to its room than −45 dB, and is now within −90 to −111 dB with no noise
+  and a clean speaker. Two causes. The division was held up by 1e-5 of its strongest bin, which
+  read 0.08 dB low at 16 kHz: now 1e-10 (`Inverse`, so `as-bench` has it too). And only 50 ms
+  was kept before the arrival, which cut the low edge's ringing: now 0.25 s, or half the second
+  harmonic's lead on a short sweep (`make::lead`, `Take::pre`; `PRE` is the most). The trimmed
+  IR is about −40 to −46 dB, as before: the cut's own cost, under 40 Hz most of all. The IRs no
+  longer match dexter-place's to the sample.
+- `as-measure`: **only a sweep's spoiled slices are left out** (agreed by Warren, 2026-11-27),
+  from three sweeps on, where the whole sweep was; a sweep spoiled in over a fifth of the band
+  still goes whole, and two are only averaged. With nothing spoiled the IR is the plain average,
+  to the bit. `Found` gains `share` and `spoiled` (where, in the recording), `Take` gains
+  `pre`, `quieter` (how far under one sweep's noise the IR's is) and `harmonic_lead` is new.
+  It takes memory: about 30 MB a second of sweep and window, a sweep, a channel, at 96 kHz,
+  less in proportion at lower rates. No tool is on it yet.
 - `as-measure`, new (`irma-sweep`'s step 1, `../IrmaSweep.md`): dexter-place's measuring, moved
   in. `Sweep`, the sweep as a function of time; `Plan`, the file played in a room (a file place
   wrote is still known by `Plan::of`); `Inverse`, the suite's one deconvolution; `make`, the IR

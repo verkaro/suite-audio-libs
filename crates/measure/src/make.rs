@@ -10,7 +10,8 @@
 use realfft::RealFftPlanner;
 
 use crate::deconvolve::Inverse;
-use crate::sweep::{F1, F2, Plan, rise};
+use crate::slices;
+use crate::sweep::{F1, F2, Plan, Sweep, rise};
 
 /// How a recording's channels are heard.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -34,8 +35,13 @@ pub struct Found {
     /// How far its IR is from the others', dB (their difference's energy over theirs); none
     /// when it's alone.
     pub off: Option<f64>,
-    /// Whether it's in the IR.
+    /// Whether it's in the IR at all.
     pub used: bool,
+    /// The share of the band's slices of it left out of the IR, 0 to 1 ([`crate::slices`]): 1
+    /// when the whole sweep is.
+    pub share: f64,
+    /// Where something of it was left out, seconds into the recording, from and to.
+    pub spoiled: Vec<(f64, f64)>,
 }
 
 /// A take: the sweeps played once through, the mics in one place, and the IR made from them.
@@ -49,15 +55,22 @@ pub struct Take {
     pub rate: u32,
     pub mics: Mics,
     /// The sweeps used, averaged, uncut, each channel as the mics heard it (M and S, before
-    /// they're decoded), at its level against the sweep. It starts [`PRE`] before the loudest
-    /// arrival and runs to nine tenths of the gap. [`Take::ir`] is it decoded.
+    /// they're decoded), at its level against the sweep. It starts [`Take::pre`] frames before
+    /// the loudest arrival and runs to nine tenths of the gap. [`Take::ir`] is it decoded.
     pub heard: Vec<Vec<f64>>,
+    /// Where the loudest arrival is, frames into [`Take::heard`], give or take a millisecond:
+    /// a recorder that isn't played from the same clock gives no truer time.
+    pub pre: usize,
     /// Where the IR's sound starts: its first frame within 20 dB of its peak.
     pub onset: usize,
     /// Where its decay meets its noise (after Lundeby).
     pub cut: usize,
     /// The IR's peak over its noise, dB.
     pub range: f64,
+    /// How far under one sweep's noise the IR's is, dB, read from the end of the window, where
+    /// the room has rung out: 3 dB for each doubling of the sweeps in a steady noise. None with
+    /// one sweep, and not to be trusted where the room still rings there.
+    pub quieter: Option<f64>,
 }
 
 /// A take's IR cut and set to a level, to be played: [`Take::trimmed`].
@@ -131,11 +144,28 @@ impl Take {
 
 /// A trimmed IR's peak, dBFS.
 pub const TRIM_PEAK_DB: f64 = -3.0;
+/// A sweep with more than this share of the band's slices spoiled is left out whole.
+const WHOLE: f64 = 0.2;
 /// The clocks may differ by this much at most, parts in a million.
 const MAX_PPM: f64 = 1000.0;
 const NOT_A_SWEEP: &str = "no sweep found: is it the sweep that was played, and was it loud enough?";
-/// Room before the sweep's arrival in each sweep's window, seconds.
-pub const PRE: f64 = 0.05;
+/// The most that's kept before the arrival in each sweep's window, seconds. The band's low
+/// edge rings both ways for a while, and what's cut off here is cut out of the IR's lowest
+/// octave.
+pub const PRE: f64 = 0.25;
+
+/// What's kept before the arrival for this plan, seconds: [`PRE`], or half the second
+/// harmonic's lead where a short sweep brings the distortion closer than that.
+pub fn lead(plan: &Plan) -> f64 {
+    PRE.min(0.5 * harmonic_lead(plan, 2))
+}
+
+/// How long before the response the distortion's harmonic `n` comes out of the deconvolution,
+/// seconds: `L·ln n`. A room still ringing that long after a sound has its harmonic's tail
+/// lying on the IR's start.
+pub fn harmonic_lead(plan: &Plan, n: u32) -> f64 {
+    Sweep { secs: plan.secs, top: F2 }.l() * (n as f64).ln()
+}
 
 /// The FFT's size for `n` samples.
 fn size(n: usize) -> usize {
@@ -399,7 +429,7 @@ fn take(
         Mics::Mono => 1,
         _ => 2,
     };
-    let pre = (PRE * fs) as usize;
+    let pre = (lead(plan) * fs) as usize;
     let ks: Vec<f64> = g.iter().map(|(k, _)| *k as f64).collect();
     // Where each sweep starts, fitted from its number: first from the match's peaks; then again
     // from each sweep's IR against the first's, finer (the match's peaks are blurred while the
@@ -504,24 +534,50 @@ fn take(
             Some(10.0 * (energy(&diff) / energy(&middle).max(1e-300)).log10())
         })
         .collect();
+    // With three or more, only a sweep's spoiled slices are left out (`slices.rs`). A sweep
+    // spoiled in much of the band is left out whole, and the rest looked at again: what's
+    // wrong with it would sway what's usual. With two, neither can be trusted over the other.
     let mut used: Vec<bool> = vec![true; irs.len()];
-    if irs.len() >= 3 {
-        let mut sorted: Vec<f64> = off.iter().flatten().copied().collect();
-        sorted.sort_by(f64::total_cmp);
-        let middle = sorted[sorted.len() / 2];
-        let mut order: Vec<usize> = (0..irs.len()).collect();
-        order.sort_by(|x, y| off[*y].unwrap_or(0.0).total_cmp(&off[*x].unwrap_or(0.0)));
-        for i in order {
-            if used.iter().filter(|u| **u).count() <= 2 {
-                break;
+    let mut share = vec![0.0; irs.len()];
+    let mut spoiled: Vec<Vec<(usize, usize)>> = vec![vec![]; irs.len()];
+    let mut kept_heard = None;
+    while kept_heard.is_none() {
+        let which: Vec<usize> = (0..irs.len()).filter(|i| used[*i]).collect();
+        if which.len() < 3 {
+            kept_heard = Some(mean(&which));
+            break;
+        }
+        let taken: Vec<&Vec<Vec<f64>>> = which.iter().map(|i| &irs[*i]).collect();
+        let sweep = heard(plan, fs, r, 0.0, (len as f64 / r).ceil() as usize + 2);
+        let cleaned = slices::clean(&taken, &sweep, fs, planner);
+        let worst = (0..which.len()).max_by(|a, b| cleaned.share[*a].total_cmp(&cleaned.share[*b]));
+        match worst {
+            Some(w) if cleaned.share[w] > WHOLE => {
+                used[which[w]] = false;
+                share[which[w]] = 1.0;
             }
-            if off[i].is_some_and(|o| o > middle + 6.0) {
-                used[i] = false;
+            _ => {
+                let mut ir = mean(&which);
+                for (c, d) in ir.iter_mut().zip(&cleaned.correction) {
+                    for (v, d) in c.iter_mut().zip(d) {
+                        *v += d;
+                    }
+                }
+                for (j, i) in which.iter().enumerate() {
+                    share[*i] = cleaned.share[j];
+                    spoiled[*i] = cleaned.spans[j].clone();
+                }
+                kept_heard = Some(ir);
             }
         }
     }
-    let which: Vec<usize> = (0..irs.len()).filter(|i| used[*i]).collect();
-    let kept_heard = mean(&which);
+    let kept_heard = kept_heard.expect("the loop ends with one");
+    // The noise at the end of the window, the room rung out: one sweep's, and the IR's.
+    let end = |x: &[Vec<f64>]| x.iter().flat_map(|c| &c[win - win / 10..]).map(|v| v * v).sum::<f64>();
+    let ones: f64 = irs.iter().zip(&used).filter(|(_, u)| **u).map(|(ir, _)| end(ir)).sum();
+    let count = used.iter().filter(|u| **u).count();
+    let quieter = (irs.len() > 1)
+        .then(|| 10.0 * (ones / count as f64 / end(&kept_heard).max(1e-300)).max(1e-300).log10());
     let ir = decode(mics, &kept_heard);
     let sound: Vec<Vec<f32>> = ir.iter().map(|c| c.iter().map(|v| *v as f32).collect()).collect();
     let rate = fs as u32;
@@ -532,9 +588,15 @@ fn take(
     }
     let sweeps = g
         .iter()
-        .zip(off)
-        .zip(&used)
-        .map(|(((k, _), off), used)| Found { number: k + 1, at: (a + b * *k as f64) / fs, off, used: *used })
+        .enumerate()
+        .map(|(i, (k, _))| {
+            let at = (a + b * *k as f64) / fs;
+            // A span is in the sweep's recording's own time, its start `pre` frames before
+            // where the loudest arrival's sweep starts.
+            let shown = |m: usize| at + (m as f64 - pre as f64) / fs;
+            let spoiled = spoiled[i].iter().map(|(from, to)| (shown(*from), shown(*to))).collect();
+            Found { number: k + 1, at, off: off[i], used: used[i], share: share[i], spoiled }
+        })
         .collect();
-    Ok(Take { sweeps, ppm, rate, mics, heard: kept_heard, onset, cut, range })
+    Ok(Take { sweeps, ppm, rate, mics, heard: kept_heard, pre, onset, cut, range, quieter })
 }

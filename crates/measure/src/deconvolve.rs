@@ -13,9 +13,12 @@ use realfft::{ComplexToReal, RealFftPlanner, RealToComplex};
 
 use crate::sweep::{F1, Sweep, rise};
 
-/// How far the division is held up where the sweep is weak: this much of its strongest bin's
-/// energy added to every bin's.
-const HELD: f64 = 1e-5;
+/// How far the division is held up: this much of the strongest bin's energy added to every
+/// bin's, so none divides by nothing. Inside the band the sweep is never more than about 30 dB
+/// under its strongest, so this takes nothing off what comes out (under a millionth of a dB at
+/// 16 kHz). At `1e-5`, as it first was, the top read 0.08 dB low and no IR was closer to its
+/// room than −45 dB.
+const HELD: f64 = 1e-10;
 
 /// The band the deconvolution is made over, at `f` Hz for a recording at `rate`: 0 below the
 /// sweep's start, rising over a third of an octave, falling to its top (20 kHz, or 0.45 of the

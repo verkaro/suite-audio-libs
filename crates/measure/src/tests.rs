@@ -99,7 +99,7 @@ fn a_sweep_tops_out_under_nyquist_where_it_must() {
 
 // ---------- an IR made from a recording ----------
 
-use crate::make::{Mics, PRE, TRIM_PEAK_DB, make};
+use crate::make::{Mics, TRIM_PEAK_DB, lead, make};
 use realfft::RealFftPlanner;
 
 /// A seeded number from −1 to 1.
@@ -297,9 +297,10 @@ fn a_room_comes_back_from_its_sweep_through_drifting_clocks() {
             let peak = cut.ir[0].iter().fold(0.0f32, |m, v| m.max(v.abs()));
             assert!((20.0 * (peak as f64).log10() - TRIM_PEAK_DB).abs() < 0.01, "peaks at −3 dBFS");
         }
-        // The spoiled sweep is left out; the others are in.
-        let used: Vec<bool> = takes[0].sweeps.iter().map(|s| s.used).collect();
-        assert_eq!(used, [true, true, false, true], "{:?}", takes[0].sweeps);
+        // Only the spoiled sweep's spoiled slices are left out: every sweep is still in.
+        assert!(takes[0].sweeps.iter().all(|s| s.used), "{:?}", takes[0].sweeps);
+        let sliced: Vec<bool> = takes[0].sweeps.iter().map(|s| s.share > 0.0).collect();
+        assert_eq!(sliced, [false, false, true, false], "{:?}", takes[0].sweeps);
         assert!(takes[1].sweeps.iter().all(|s| s.used));
         assert_eq!(takes[1].sweeps.iter().map(|s| s.number).collect::<Vec<_>>(), [1, 2, 3, 4]);
     }
@@ -353,7 +354,8 @@ fn the_ir_is_kept_uncut_at_its_level_against_the_sweep() {
     let rec = record(&plan, rate, 1.0, &[vec![h.clone()]], None);
     let t = &make(&rec, 48000, &plan, Mics::Mono).unwrap()[0];
     // All of it: from before the arrival to nine tenths of the gap.
-    assert_eq!(t.heard[0].len(), (PRE * rate) as usize + (1.5 * rate * 0.9) as usize);
+    assert_eq!(t.pre, (lead(&plan) * rate) as usize);
+    assert_eq!(t.heard[0].len(), t.pre + (1.5 * rate * 0.9) as usize);
     assert!(t.heard[0].len() > t.cut && t.onset > 0, "{} {} {}", t.onset, t.cut, t.heard[0].len());
     // At its level: its energy over the room's own, within the band, is the half.
     let energy = |x: &[f64]| x.iter().map(|v| v * v).sum::<f64>();
