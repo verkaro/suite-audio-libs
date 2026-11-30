@@ -15,6 +15,10 @@ archive`, for BRR's step 1:
   README: renamed, its first comment and the README's "Taking it" changed.
 - `rustfmt.toml` and `.gitignore`, as they were.
 
+dexter-foley moved onto `as-wav`, `as-flac` (its tags with it), `as-resample`, `as-http` and
+`as-jack-keeper` on 2026-11-30, its copies gone. What its move found missing or changed here is
+in `CHANGES.md` under that day.
+
 From `dexter-scape` at `07ae205311e62ff153564bcca97816dc7649670a` (2026-10-29), with `git
 show`, for BRR's step 2:
 

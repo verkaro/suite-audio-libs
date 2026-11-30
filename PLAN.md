@@ -73,7 +73,8 @@ Since then, from Tape and ducky: `loudness`, `biquad`, `snapshot`, `envelope`, `
 2. **Moving in.** BRR was built on the suite from its first step, and Tape and ducky after it.
    **Dexter adopts the suite** (Warren, 2026-11-07). Dexter and place move over one crate at a
    time through their own sessions, each move a handoff, so neither is disturbed mid-work.
-   **After Dexter: dexter-foley** (Dexter's move done 2026-11-29). dexter-place and
+   **After Dexter: dexter-foley** (Dexter's move done 2026-11-29; foley's 2026-11-30, but for
+   loudness). dexter-place and
    dexter-scape are held as they are, with no suite move, until it's decided whether they retire (Warren, 2026-11-11, `../CLAUDE.md`; this
    overturns 2026-11-07's place, foley, scape).
 3. **A clone builds with the network**, not with nothing else: cargo fetches the pinned suite.
@@ -125,8 +126,10 @@ when it's ready, reading `CHANGES.md` on the way. What `pins` can't say:
   and in `core` `conv.rs`, `opening.rs`, `tilt.rs`, `convert.rs` (a resampler of its own); in
   `library` `ir.rs`, the onset in `numbers.rs`, its save-and-rename (`as-keep`), and, since
   2026-11-29, `measure` (`as-measure`).
-- **dexter-foley** holds `wav`, `flac`, `jack` (the keeper and the resampler), its server's
-  `http.rs`, and `library/src/loudness.rs` (now `as-loudness`).
+- **dexter-foley** moved 2026-11-30 and holds one copy, `library/src/loudness.rs`:
+  `as-loudness` would change figures its user sees at rates other than 48 kHz, which is
+  Warren's to answer (its `QUESTIONS.md`, 8). Its `crates/jack` is its own player on the
+  keeper, and its `crates/tags` the suite's tags with its SERIAL rule in front.
 - **dexter-scape** holds `wav`, `ws`, `meter`, `jack`, its server's `http.rs`; in `core` `seam.rs`,
   `tilt.rs`, draw and mix (`as-draw`); `module/src/carry.rs` (a tar of its own, now `as-tar`).
 
