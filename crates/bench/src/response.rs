@@ -1,60 +1,35 @@
-//! The response from a sweep, by Farina's method: the capture convolved with the sweep's inverse
-//! (the sweep backwards, falling 6 dB an octave, so the two make an impulse), which puts the
-//! linear response at the sweep's end and each harmonic's ahead of it by `L·ln n`. Each is cut
-//! out by a window, and divided by the played sweep's own, worked out the same way, so the fades
-//! and the band's edges fall out.
+//! The response from a sweep: the capture deconvolved by the sweep as it was played
+//! (`as_measure::Inverse`, the suite's one deconvolution), which puts the linear response at
+//! once and each harmonic's ahead of it by `L·ln n` (Farina's method). Each is cut out by a
+//! window, and divided by the played sweep's own, worked out the same way, so the fades, the
+//! band's edges and the little the division is held up by all fall out.
 //!
 //! `realfft` chooses a SIMD path when it runs, so bits are the same for the same build, not
 //! promised between machines (as `as-bands` says).
 
 use as_envelope::signal::THIRDS;
+use as_measure::{Inverse, Sweep};
 use realfft::RealFftPlanner;
-use realfft::num_complex::Complex;
 
-/// The sweep's top: 20 kHz, or 0.45 of the rate (`as_envelope::corpus::sweep`).
+/// The sweep the bench plays, over `secs`: to 20 kHz, or 0.45 of the rate.
+pub fn sweep_of(secs: f64, rate: u32) -> Sweep {
+    Sweep { secs, top: Sweep::top_for(rate as f64) }
+}
+
+/// The sweep's top: 20 kHz, or 0.45 of the rate.
 pub fn top_hz(rate: u32) -> f64 {
-    f64::min(20_000.0, 0.45 * rate as f64)
+    Sweep::top_for(rate as f64)
 }
 
 /// The sweep's `L`: its length over the log of its span. Harmonic `n` comes `L·ln n` early.
 pub fn sweep_l(secs: f64, rate: u32) -> f64 {
-    secs / libm::log(top_hz(rate) / 20.0)
+    sweep_of(secs, rate).l()
 }
 
-/// Where the sweep's fade-in ends (100 ms in, `as_envelope::corpus::sweep`): a harmonic grows
-/// faster than the level, so one from an input under this reads low.
+/// Where the sweep's fade-in ends (100 ms in): a harmonic grows faster than the level, so one
+/// from an input under this reads low.
 pub fn fade_in_hz(secs: f64, rate: u32) -> f64 {
-    20.0 * libm::exp(0.1 / sweep_l(secs, rate))
-}
-
-/// The inverse of a sweep of `secs` played as `x`: `x` backwards, scaled by `e^(−t/L)`.
-fn inverse(x: &[f64], secs: f64, rate: u32) -> Vec<f64> {
-    let l = sweep_l(secs, rate);
-    let r = rate as f64;
-    x.iter().rev().enumerate().map(|(k, v)| v * libm::exp(-(k as f64) / r / l)).collect()
-}
-
-/// `a` convolved with `b`, through the FFT.
-fn convolve(a: &[f64], b: &[f64]) -> Vec<f64> {
-    let len = a.len() + b.len() - 1;
-    let n = len.next_power_of_two();
-    let mut p = RealFftPlanner::<f64>::new();
-    let (fwd, inv) = (p.plan_fft_forward(n), p.plan_fft_inverse(n));
-    let spec = |x: &[f64]| {
-        let mut buf = vec![0.0; n];
-        buf[..x.len()].copy_from_slice(x);
-        let mut out = fwd.make_output_vec();
-        fwd.process(&mut buf, &mut out).expect("sizes from the plan");
-        out
-    };
-    let (sa, sb) = (spec(a), spec(b));
-    let mut prod: Vec<Complex<f64>> = sa.iter().zip(&sb).map(|(x, y)| x * y).collect();
-    let mut out = vec![0.0; n];
-    inv.process(&mut prod, &mut out).expect("sizes from the plan");
-    out.truncate(len);
-    let k = 1.0 / n as f64;
-    out.iter_mut().for_each(|v| *v *= k);
-    out
+    20.0 * libm::exp(as_measure::sweep::FADE_IN / sweep_l(secs, rate))
 }
 
 /// Magnitudes of `x`'s spectrum on `n` points (zero padded), bin `k` at `k·rate/n` Hz.
@@ -106,9 +81,14 @@ pub struct Deconvolved {
 /// Deconvolves `y`, what came back of the sweep `x` (aligned: `y[k]` follows `x[k]`, and runs
 /// on past `x`'s end for the response's tail).
 pub fn deconvolve(x: &[f64], y: &[f64], secs: f64, rate: u32) -> Deconvolved {
-    let inv = inverse(x, secs, rate);
-    let (hx, hy) = (convolve(x, &inv), convolve(y, &inv));
+    // Both on one FFT long enough that what comes early, wrapped round to the end, stays clear
+    // of what comes after. Turned so that time zero is at `at`.
+    let size = (x.len() + y.len()).next_power_of_two();
+    let by = Inverse::new(x, size, rate as f64, &mut RealFftPlanner::<f64>::new());
     let at = x.len() - 1;
+    let (mut hx, mut hy) = (by.run(x), by.run(y));
+    hx.rotate_right(at);
+    hy.rotate_right(at);
     let l = sweep_l(secs, rate) * rate as f64;
     // The linear part: from a quarter of the way back to the second harmonic, to 0.5 s on.
     let gap2 = l * libm::log(2.0);

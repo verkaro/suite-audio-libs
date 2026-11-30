@@ -11,6 +11,7 @@ as-conv.workspace = true
 as-envelope.workspace = true
 as-jack-client.workspace = true
 as-keep.workspace = true
+as-measure.workspace = true
 as-wav.workspace = true
 jack.workspace = true
 libm.workspace = true

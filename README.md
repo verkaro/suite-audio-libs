@@ -39,6 +39,8 @@ tool's.
 - `as-draw`: variation from a seed, a pure function of the seed, the voice and the pass.
 - `as-tilt`: TILT, one slope in dB an octave through 1 kHz.
 - `as-conv`: zero-latency convolution, the same at any block size.
+- `as-measure`: a room measured by a sine sweep: the sweep and the file played in the room, the
+  suite's one deconvolution, and the IR made from a recording, kept uncut with its numbers.
 - `as-ir`: an IR made ready: true stereo folded, unit energy, its echoes without its direct
   sound. `numbers`: what it measures as, after ISO 3382-1 (RT, EDT, clarity, by octave).
 - `as-wave`: a waveform's numbers: the lowest and highest sample a column over any span, from

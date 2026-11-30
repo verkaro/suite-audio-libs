@@ -34,6 +34,7 @@ dependencies = [
  "as-jack-client",
  "as-jackd",
  "as-keep",
+ "as-measure",
  "as-wav",
  "jack",
  "libm",
@@ -91,6 +92,7 @@ name = "as-envelope"
 version = "0.1.0"
 dependencies = [
  "as-biquad",
+ "as-measure",
  "libm",
  "realfft",
 ]
@@ -206,6 +208,15 @@ name = "as-mcu"
 version = "0.1.0"
 dependencies = [
  "as-rawmidi",
+]
+
+[[package]]
+name = "as-measure"
+version = "0.1.0"
+dependencies = [
+ "as-ir",
+ "libm",
+ "realfft",
 ]
 
 [[package]]

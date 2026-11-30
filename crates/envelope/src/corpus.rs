@@ -199,24 +199,11 @@ pub fn impacts(amp: f64, secs: f64, rate: u32, seed: u64) -> Vec<f64> {
     x.iter().map(|v| v / peak * amp).collect()
 }
 
-/// A log sweep from 20 Hz to 20 kHz (or 0.45 of the rate), at `amp`, faded in over two
-/// cycles of its first frequency (100 ms) and out over 10 ms.
+/// The suite's sweep (`as_measure::Sweep`) at `amp`: 20 Hz to 20 kHz (or 0.45 of the rate),
+/// faded in over its first 100 ms and out over its last 5 ms.
 pub fn sweep(amp: f64, secs: f64, rate: u32) -> Vec<f64> {
-    let n = (secs * rate as f64) as usize;
-    let (f1, f2) = (20.0, f64::min(20_000.0, 0.45 * rate as f64));
-    let l = secs / libm::log(f2 / f1);
-    let mut x: Vec<f64> = (0..n)
-        .map(|k| amp * libm::sin(TAU * f1 * l * (libm::exp(k as f64 / rate as f64 / l) - 1.0)))
-        .collect();
-    let (fade_in, fade_out) = ((0.1 * rate as f64) as usize, (0.01 * rate as f64) as usize);
-    let ramp = |k: usize, of: usize| 0.5 - 0.5 * libm::cos(std::f64::consts::PI * k as f64 / of as f64);
-    for (k, v) in x.iter_mut().enumerate().take(fade_in) {
-        *v *= ramp(k, fade_in);
-    }
-    for (k, v) in x.iter_mut().rev().enumerate().take(fade_out) {
-        *v *= ramp(k, fade_out);
-    }
-    x
+    let sweep = as_measure::Sweep { secs, top: as_measure::Sweep::top_for(rate as f64) };
+    sweep.samples(rate).into_iter().map(|v| amp * v).collect()
 }
 
 /// A bed: a slow chord, stereo, its two sides a little apart.

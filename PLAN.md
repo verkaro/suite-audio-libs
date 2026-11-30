@@ -56,7 +56,7 @@ All eight are here now. Then the DSP, as BRR and the others need it:
 - `seam`: likeness, the laws, FIND (here);
 - `noise`: the floor measured and matched;
 - `ir`: an IR's numbers (here);
-- `measure`: the sweep and the deconvolution;
+- `measure`: the sweep and the deconvolution (here);
 - `onsets`: rigcheck's correlation;
 - `draw`: seeded variation (here).
 
@@ -79,7 +79,8 @@ Since then, from Tape and ducky: `loudness`, `biquad`, `snapshot`, `envelope`, `
 3. **A clone builds with the network**, not with nothing else: cargo fetches the pinned suite.
    That's fine for public code.
 4. **Rooms get a tool of their own** (Warren, 2026-11-07): recording an IR and convolution are
-   broken out of dexter-place into a new tool (its name to come). It's born on the suite, so
+   broken out of dexter-place into a new tool: **irma-sweep** measures (Warren, 2026-11-26;
+   convolution is irma's). It's born on the suite, so
    place's `measure` crate and `numbers.rs` come into the suite first (`as-measure`, and the
    numbers into `as-ir`); `as-conv` is here already. What place keeps when they leave is for
    place's next session to settle with Warren.
@@ -122,7 +123,8 @@ when it's ready, reading `CHANGES.md` on the way. What `pins` can't say:
   proposals for the last two, in Dexter's `docs/dev/`).
 - **dexter-place** holds `wav`, `flac`, `ws`, `meter`, `jack` (the keeper), its server's `http.rs`,
   and in `core` `conv.rs`, `opening.rs`, `tilt.rs`, `convert.rs` (a resampler of its own); in
-  `library` `ir.rs`, the onset in `numbers.rs`, and its save-and-rename (`as-keep`).
+  `library` `ir.rs`, the onset in `numbers.rs`, its save-and-rename (`as-keep`), and, since
+  2026-11-29, `measure` (`as-measure`).
 - **dexter-foley** holds `wav`, `flac`, `jack` (the keeper and the resampler), its server's
   `http.rs`, and `library/src/loudness.rs` (now `as-loudness`).
 - **dexter-scape** holds `wav`, `ws`, `meter`, `jack`, its server's `http.rs`; in `core` `seam.rs`,
@@ -166,7 +168,8 @@ move, never copied from one tool to another.
   Place's `core/src/distance.rs` is a copy of it.
 - **Measuring a room and its numbers**, from place's `measure` crate and `numbers.rs`, for the
   rooms tool (Settled, 4). **The numbers are here, 2026-11-09** (`as_ir::numbers`), brought by
-  dexter-irma. Measuring stays in place for now (Warren, 2026-11-09).
+  dexter-irma. **Measuring is here, 2026-11-29** (`as-measure`), for irma-sweep, with one sweep
+  and one deconvolution between it and `as-bench`. Place keeps its own, held as it is.
 - **JACK control, the rigs, the interfaces and the bay**, out of Dexter, for jackbay
   (Settled, 5): `Dexter.md`'s steps 7 to 10, after step 5, at Dexter's pace.
 - **`noise`**, a recording's floor matched, from scape's `core/src/noise.rs`, when a second tool

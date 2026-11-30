@@ -122,7 +122,8 @@ named in its header:
 - `crates/bench` (`as-bench`, 2026-11-12, step 0 of `specs/shared.md`, for sonorack's measure):
   signals, alignment, the check, the reduction, figures, pictures as data, the sitting, and a
   JACK client of two outs and two ins. Written here, not moved. dexter-place's `place-measure`
-  is the same idea; nothing was read from it or copied.
+  is the same idea; nothing was read from it or copied. Since 2026-11-29 its sweep and
+  deconvolution are `as-measure`'s, which did come from there (below).
 - `crates/control` (`as-control`, 2026-11-12, step 1 of `specs/shared.md`, for `as-eq` and
   `as-dynamics`, and sonofader2's desks later): the controls as data. Written here, not moved.
 - `crates/eq` (`as-eq`, 2026-11-12, step 3 of `specs/shared.md`, for sonorack, then BRR, ducky,
@@ -146,6 +147,19 @@ show`, for dexter-irma's step 1:
 - `crates/core/src/numbers.rs`, now `as_ir::numbers` (`crates/ir/src/numbers`): a sound is its
   channels, `&[Vec<f32>]`, where place had its `Sound`, and its gain is `as_ir::unit_energy`; as
   it was otherwise. Its tests, from place's `crates/library/src/tests.rs`.
+
+From `dexter-place` at `2a7e82203951aa31c0fd22d3afd956b63b32ff4d`
+(2026-11-29), with `git show`, for irma-sweep's step 1:
+
+- `crates/measure` (`place-measure`), now `as-measure` (`crates/measure`): `sweep.rs`,
+  `make.rs` and the tests of those two. Changed: the sweep at a peak of 1 is `Sweep`, which
+  `Plan` plays and `as-bench` too, its arithmetic `libm`'s; the deconvolution is its own module
+  (`deconvolve`, `Inverse`); a sound is its channels, where place had its `Sound`, and the
+  numbers are `as_ir::numbers`; a `Take` holds its IR uncut and as the mics heard it, and the
+  cut, the level and the M-S decoding are made on the way out. `lib.rs` (files, notes, names,
+  clipping said) stayed: it's the tool's, and so are its tests. New tests: a sweep worked out
+  as place did is still known, the IR uncut and at its level, the same bits twice. Place keeps
+  its own: it's held as it is.
 
 From Dexter at `e98d44f77be270380e4d086240506777ac3c62f6` (2026-11-10), with `git archive`,
 for focusrite-ctrl (Warren, 2026-11-10: contributed now, Dexter moving onto it later):

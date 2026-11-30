@@ -285,3 +285,9 @@ advisor (Fable 5.2) or to Warren as the step went.
   each its own; all are on `as_jackd::Dummy` now (Warren, 2026-11-12).
 - **Not in the crate:** the comparison against a voicing's tolerances (the voicing's step) and
   drawing (the front, with `lp-paint`).
+- **One sweep, one deconvolution** (2026-11-29, `as-measure`, for irma-sweep): the bench plays
+  `as_measure::Sweep`, so its sweep now fades out over 5 ms, and `response` deconvolves by
+  `as_measure::Inverse`, dividing in the frequency domain where the first build convolved with
+  the sweep reversed and scaled (Farina's inverse filter, above). The harmonics still come
+  `L·ln n` early and are cut out the same way, and the response is still divided by the played
+  sweep's own. The bench's tests passed unchanged, offline and on a dummy server.

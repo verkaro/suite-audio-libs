@@ -34,6 +34,7 @@ as-keep = { path = "crates/keep" }
 as-localtime = { path = "crates/localtime" }
 as-loudness = { path = "crates/loudness" }
 as-mcu = { path = "crates/mcu" }
+as-measure = { path = "crates/measure" }
 as-meter = { path = "crates/meter" }
 as-opening = { path = "crates/opening" }
 as-pitch = { path = "crates/pitch" }
@@ -87,6 +88,8 @@ opt-level = 3
 [profile.dev.package.as-bands]
 opt-level = 3
 [profile.dev.package.as-bench]
+opt-level = 3
+[profile.dev.package.as-measure]
 opt-level = 3
 [profile.dev.package.as-eq]
 opt-level = 3

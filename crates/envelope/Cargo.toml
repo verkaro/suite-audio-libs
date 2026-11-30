@@ -8,5 +8,6 @@ description = "Acceptance tests for audio processing: test signals, a synthetic 
 
 [dependencies]
 as-biquad.workspace = true
+as-measure.workspace = true
 libm.workspace = true
 realfft.workspace = true

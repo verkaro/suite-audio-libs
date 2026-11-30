@@ -6,6 +6,23 @@ the git log.
 
 ## 2026-11-29
 
+- `as-measure`, new (`irma-sweep`'s step 1, `../IrmaSweep.md`): dexter-place's measuring, moved
+  in. `Sweep`, the sweep as a function of time; `Plan`, the file played in a room (a file place
+  wrote is still known by `Plan::of`); `Inverse`, the suite's one deconvolution; `make`, the IR
+  from a recording. **One change from place's:** a `Take` holds its IR uncut, at its level
+  against the sweep, as the mics heard it (M-S not yet decoded), with `onset`, `cut` and `range`
+  beside it. `Take::ir` decodes it, and `Take::trimmed` makes place's cut on the way out. Run
+  beside place's own code on synthetic recordings, the trimmed IRs matched within 2.4e-10 a
+  sample. Reading and writing files didn't come: that's the tool's. Nothing for a tool to do.
+- `as-bench`: its sweep and deconvolution are `as-measure`'s, so the suite has one of each for
+  measuring. `Signal`s with a sweep now fade it out over 5 ms, not 10. `response::deconvolve`
+  divides in the frequency domain, where it convolved with the sweep reversed; its signature and
+  what it gives are as they were, its numbers not to the bit. New: `response::sweep_of`. No tool
+  is on `as-bench`: nothing to do.
+- `as-envelope`: `corpus::sweep`, and so the "sweep" item of `corpus::all`, is
+  `as_measure::Sweep`, so the suite has one sweep. It fades out over 5 ms, not 10; its length,
+  top and 100 ms fade-in are as they were. Tape reads the corpus: its quick envelope, E1 to E16,
+  passed on it (`./family.sh check --slow`). Nothing for a tool to do.
 - `as-bay`: **`Sheet::last_snapshot()`**, new: the graph as it was last taken, without asking
   the backend again, for Dexter's step 9. Dexter keeps its tracks' `out:` and its mixes from
   the graph, and a JACK that has stopped must not read as one with nothing patched. Nothing for

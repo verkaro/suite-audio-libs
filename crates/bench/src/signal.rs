@@ -3,7 +3,9 @@
 
 use std::f64::consts::{PI, TAU};
 
-use as_envelope::{corpus, level};
+use as_envelope::level;
+
+use crate::response::sweep_of;
 
 /// The ceiling when Warren hasn't typed one: out of a +4 interface, 0 dBFS can be +18 to +24 dBu.
 pub const CEILING_DB: f64 = -6.0;
@@ -99,12 +101,12 @@ impl Maker {
         })
     }
 
-    /// Farina's exponential sweep, 20 Hz to 20 kHz, over `secs`, at `under` dB under the
-    /// ceiling (`as_envelope::corpus::sweep`, its peak set exactly).
+    /// Farina's exponential sweep, 20 Hz to 20 kHz (or 0.45 of the rate), over `secs`, at
+    /// `under` dB under the ceiling (`as_measure::Sweep`, its peak set exactly).
     pub fn sweep(&self, secs: f64, under: f64) -> Signal {
         self.signal("sweep", |m, x, p| {
             let db = m.dbfs(under);
-            let s = to_peak(corpus::sweep(1.0, secs, m.rate), db);
+            let s = to_peak(sweep_of(secs, m.rate).samples(m.rate), db);
             p.push(Part { start: x.len(), len: s.len(), db, what: What::Sweep { secs } });
             x.extend(s);
         })
@@ -158,10 +160,10 @@ impl Maker {
                 ta *= k;
                 sa *= k;
             }
-            let (ns, nw) = (m.n(settle), corpus::sweep(1.0, secs, m.rate).len());
+            let sw = to_peak(sweep_of(secs, m.rate).samples(m.rate), 0.0);
+            let (ns, nw) = (m.n(settle), sw.len());
             let start = x.len();
             let w = TAU * hz / m.rate as f64;
-            let sw = to_peak(corpus::sweep(1.0, secs, m.rate), 0.0);
             for k in 0..ns + nw {
                 let s = if k >= ns { sa * sw[k - ns] } else { 0.0 };
                 x.push(ta * libm::sin(w * k as f64) + s);
