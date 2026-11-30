@@ -8,7 +8,7 @@ the git log.
 
 - `as-measure`: **truer** (Warren, 2026-11-29: the sweep measurement "as accurate and true to
   itself as possible"), measured on synthetic rooms known exactly, 30 Hz to 18 kHz. The uncut
-  IR was never closer to its room than −45 dB, and is now within −90 to −111 dB with no noise
+  IR was −44 to −48 dB from its room, and is now within −90 to −111 dB with no noise
   and a clean speaker. Two causes. The division was held up by 1e-5 of its strongest bin, which
   read 0.08 dB low at 16 kHz: now 1e-10 (`Inverse`, so `as-bench` has it too). And only 50 ms
   was kept before the arrival, which cut the low edge's ringing: now 0.25 s, or half the second
