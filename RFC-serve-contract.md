@@ -312,4 +312,35 @@ All five as recommended ("as your recommendations go please"):
 - The kit's client reads with `read`, not `next`.
 - `Watch` sees a file by its size, modified time and inode, so a rename over it is a change.
 
-Next: callboard takes it, at its next protocol change.
+Next: callboard takes it, at its next protocol change. Before that, the family's session has the
+text below to do.
+
+## For the family's session
+
+Left by the suite session of 2026-12-01, which may change only the suite and `HANDOFFS.md`'s
+line. Each is text; no code waits on it.
+
+1. **`ServeContract.md`'s last paragraph** still says the RFC is to be written. It becomes a
+   pointer: written and built, the RFC here, the state in `HANDOFFS.md`'s line.
+2. **`CLAUDE.md`'s opening paragraph** says `ServeContract.md` is "for an RFC beside `as-serve`".
+   It can say the RFC is `suite-audio-libs/RFC-serve-contract.md`, settled and built 2026-12-01.
+3. **The bookmark in `NOTES.md`** doesn't name the contract. If callboard taking it is next,
+   the bookmark points at callboard.
+4. **Each tool's `docs/dev/TODO.md`**, or a handoff each tool's session will read: take the
+   contract at its next protocol change, from this RFC and `CHANGES.md`'s 2026-12-01 entry,
+   moving its pin to the suite's `6c35a5a` or later:
+   - **callboard** (first): `oldest` in `server`, `speaks` in `who`, `presence`, `People` for its
+     `peers`, a second `who` refused (it takes one over the first today), the kit's transcripts
+     in its `page_protocol`.
+   - **debi:** `who` once a connection in place of `by` on `open` (its team's names find a
+     member as `by` does now), who and when in its stale words in place of "by someone else",
+     `oldest`, `People`.
+   - **folio:** `who` and the list, versions on cells and on its structure (5), its own undo in
+     place of the shared one (6), the folder watch (`Watch`), parts (8).
+   - **vkro:** `who` beside its controllers' addresses, at its next protocol change; its address
+     check moves onto `May` and `People`.
+5. **`STYLE.md`**: what a watcher's panel shows (`watching` in the status line), and how a stale
+   refusal is drawn (the change kept, both shown). The brief's step 8.
+6. **folio, debi and callboard each have an uncommitted `Cargo.lock`**: the family check built
+   them against this folder, where `as-serve` now takes `as-localtime`. Their pins haven't moved.
+   Each tool's next session keeps it with its pin bump, or `git checkout Cargo.lock` sets it back.
