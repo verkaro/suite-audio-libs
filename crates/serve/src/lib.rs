@@ -17,6 +17,12 @@
 //! A client that doesn't take what it's sent is closed, never left with part of the state: its
 //! queue holds [`QUEUE`] messages, and one more ends it. It connects again and is told
 //! everything afresh.
+//!
+//! The servers' contract (`RFC-serve-contract.md`, 2026-12-01) is held here in its common parts,
+//! for a tool to keep in its own state: [`Who`] and [`May`], who a client is and whether it may
+//! change things; [`Versions`], the versions served fully; [`People`], each client's bookkeeping
+//! and presence; [`stale`], a stale refusal's words; [`Watch`], files changed under the server;
+//! and, with the `kit` feature, [`kit`], two clients and a transcript for a tool's tests.
 
 use std::collections::HashMap;
 use std::io::{self, BufReader};
@@ -31,7 +37,18 @@ pub use as_http::Request;
 use as_ws::OP_TEXT;
 
 #[cfg(test)]
+mod contract;
+#[cfg(any(test, feature = "kit"))]
+pub mod kit;
+mod people;
+#[cfg(test)]
 mod tests;
+mod watch;
+mod who;
+
+pub use people::{People, Present};
+pub use watch::Watch;
+pub use who::{By, May, Versions, Who, stale, when};
 
 /// How many messages can wait for one client.
 pub const QUEUE: usize = 256;

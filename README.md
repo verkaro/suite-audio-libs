@@ -63,7 +63,12 @@ tool's.
   drives a page in Falkon offscreen, for its tests.
 - `as-serve`: a tool's server over the two: the listener, each connection's checks, the WebSocket
   at `/ws`, the clients and what's sent to them, a tick. A tool brings its hello, its commands, the
-  words of a refusal, and what it does when a client leaves.
+  words of a refusal, and what it does when a client leaves. And the servers' contract's common
+  parts (`RFC-serve-contract.md`), for a tool to keep in its own state: `Who` and `May`, who a
+  client is and whether it may change; `Versions`, served fully or watching only; `People`, each
+  client's bookkeeping and presence; `stale` and `when`, a stale refusal's words; `Watch`, files
+  changed under the server. With the `kit` feature, `kit`: a server in a thread, clients by name,
+  and a transcript for a golden file.
 - `as-ws::client`: the WebSocket's other end, for a panel (or anything else) talking to a
   tool's server: the handshake checked, fragments joined, pings answered, frames out masked.
 - `as-loudness`: integrated loudness (BS.1770-4, gated) at any rate, its per-channel mean

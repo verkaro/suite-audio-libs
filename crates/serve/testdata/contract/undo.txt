@@ -1,0 +1,25 @@
+ada > who ada tablet 3
+ada < done you're ada@tablet
+bo > who bo deckbox 3
+bo < done you're bo@deckbox
+ada > set 0 1 1 ada's
+ada < lines structure 1: 0 v2 "ada's", 1 v1 "second"
+ada < done line 0 set
+ada > undo
+ada < lines structure 1: 0 v3 "first", 1 v1 "second"
+ada < done line 0 taken back
+ada > set 0 3 1 ada again
+ada < lines structure 1: 0 v4 "ada again", 1 v1 "second"
+ada < done line 0 set
+bo > set 0 4 1 bo's
+bo < lines structure 1: 0 v5 "bo's", 1 v1 "second"
+bo < done line 0 set
+ada < lines structure 1: 0 v5 "bo's", 1 v1 "second"
+ada > undo
+ada < refused line 0 changed since you began, by bo@deckbox at 10:02: look at it again, then undo
+bo > undo
+bo < lines structure 1: 0 v6 "ada again", 1 v1 "second"
+bo < done line 0 taken back
+ada < lines structure 1: 0 v6 "ada again", 1 v1 "second"
+bo > undo
+bo < refused nothing of yours to undo

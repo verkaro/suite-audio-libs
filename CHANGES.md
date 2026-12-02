@@ -4,6 +4,30 @@ What changed in an interface or a behaviour, newest first: a line for each, nami
 what a tool has to do about it. Read it before moving a pin. Begun 2026-11-07; for before that,
 the git log.
 
+## 2026-12-01
+
+- `as-serve`: **the servers' contract's common parts** (`RFC-serve-contract.md`, settled by
+  Warren 2026-12-01). All new; `Tool`, `Joining`, `Server` and `Clients` are as they were, so
+  nothing for a tool to do until it takes the contract, in the order callboard, debi, folio,
+  vkro, each at its next protocol change.
+  - `Who::new(user, host)`, each one word without `@`; `May::new(list)`, names and addresses in
+    one list (an entry that reads as an IP address is an address, matched exactly), empty for
+    anyone; `Versions { version, oldest }` and `check(speaks)`, the words for a client outside
+    them, for a panel's check too.
+  - `People<P>`, kept in the tool's state with whatever it keeps for each client: `join` in
+    `hello`, `who(id, who, speaks, watch)` for `done`'s words (a second `who`, or one without
+    `speaks`, refused), `may_change(id)` for a watcher's refusal, `on` and `present` for
+    `presence`, `left` in `Tool::left`. It replaces callboard's `peers` and vkro's `may` and
+    `from` maps.
+  - `stale(what, By, when, verb)` and `when(at, now)`: `5msp changed since you began, by
+    bo@deckbox at 10:02: look at it again, then edit`, or `on disk at 10:02`. `as-serve` now
+    depends on `as-localtime`.
+  - `Watch::new(dir, pass)`, `look()`, `wrote(path)`: files made, changed or gone under a
+    folder, looked for on the tick; the tool's own writes said, so they don't come back.
+  - The `kit` feature, for a tool's dev-dependencies: `Kit::start`, `client(name)`, `send`,
+    `read`, `skip`, `quiet`, `leave`, a `Transcript`, and `golden(path, text)` (`BLESS=1`
+    writes it).
+
 ## 2026-11-30
 
 - `as-jack-keeper`: **`Player` gains three methods, each with a default that changes nothing**,

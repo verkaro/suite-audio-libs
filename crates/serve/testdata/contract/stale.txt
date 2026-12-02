@@ -1,0 +1,10 @@
+ada > who ada tablet 3
+ada < done you're ada@tablet
+bo > who bo deckbox 3
+bo < done you're bo@deckbox
+bo > set 0 1 1 bo's
+bo < lines structure 1: 0 v2 "bo's", 1 v1 "second"
+bo < done line 0 set
+ada < lines structure 1: 0 v2 "bo's", 1 v1 "second"
+ada > set 0 1 1 ada's
+ada < refused line 0 changed since you began, by bo@deckbox at 10:02: look at it again, then set; now 0 v2 "bo's"

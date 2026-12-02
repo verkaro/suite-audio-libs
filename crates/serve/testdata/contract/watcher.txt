@@ -1,0 +1,14 @@
+ada < server version 3 oldest 2 host box you 1
+ada < lines structure 1: 0 v1 "first", 1 v1 "second"
+zed > set 0 1 1 mine
+zed < refused say who you are first: who, with a user and a host
+zed > who zed laptop 3
+zed < done you're zed@laptop, watching: zed isn't on the team (ada, bo)
+zed > set 0 1 1 mine
+zed < refused zed isn't on the team, so watches: ada, bo
+zed > who bo laptop 3
+zed < refused you're zed@laptop already: connect again to be someone else
+ada > who ada tablet 3 watch
+ada < done you're ada@tablet, watching: you asked to
+ada > set 0 1 1 mine
+ada < refused you asked to watch: connect again to change things

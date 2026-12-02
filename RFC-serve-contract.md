@@ -7,8 +7,9 @@ brief has the reasons and the survey of the four servers built on `as-serve` (fo
 callboard v1, vkro `config` v3). This is the contract itself, and what `as-serve` builds for it.
 Nothing is built yet: Warren reads this first.
 
-**The contract (1 to 11) is settled.** Only the questions at the end are open: how `as-serve`
-holds its part, which the brief left to this session.
+**The contract (1 to 11) is settled.** **The five questions at the end, how `as-serve` holds its
+part, were settled 2026-12-01 (Warren): all as recommended.** So `speaks` in `who` (Question 5) is
+part of the contract, in 2, 3 and 9.
 
 ## What's there
 
@@ -285,3 +286,30 @@ recommendation.
    to watch outside the versions. With `speaks` the server holds it too, as 3 already does for the
    list, so an old panel with a fault can't change anything. A `who` without `speaks` is refused,
    so a client older than the contract watches, which is what 9 asks. Recommended: yes.
+
+## Settled (Warren, 2026-12-01)
+
+All five as recommended ("as your recommendations go please"):
+
+1. No JSON in `as-serve`: it keeps who, the list, presence's bookkeeping and the words; each tool
+   parses `who` and writes its messages.
+2. One list, an entry that parses as an IP address an address, matched exactly, anything else a
+   name; the key it goes by stays the tool's.
+3. The folder watch looks on the tick.
+4. A second `who` on one connection is refused.
+5. `speaks` in `who`, and the server holds a client outside its versions to watching; a `who`
+   without `speaks` is refused.
+
+**s1 to s4 built 2026-12-01**, in `crates/serve` (`who.rs`, `people.rs`, `kit.rs`,
+`watch.rs`), with the golden transcripts on the fixture in `src/contract.rs` and
+`testdata/contract/`. Where the code differs from the sketches above:
+
+- `when(at, now)` takes two `as_localtime::Local`s, and `stale` takes its words, so a tool that
+  keeps its own times passes them as it has them.
+- `May::anyone()` makes an empty list; `is_anyone()` asks. `allows(who, from)` is the check.
+- `People::join_from(id, from)` beside `join`, for tests; `who_of`, `from`, `may_list`,
+  `versions`, `get`, `len` beside the rest. `who` takes `speaks` as an `Option`, refusing None.
+- The kit's client reads with `read`, not `next`.
+- `Watch` sees a file by its size, modified time and inode, so a rename over it is a change.
+
+Next: callboard takes it, at its next protocol change.

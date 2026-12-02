@@ -1,0 +1,9 @@
+ada > who ada tablet 3
+ada < done you're ada@tablet
+bo > who bo deckbox 3
+bo < done you're bo@deckbox
+ada > editing 0
+bo < presence 1 ada@tablet 127.0.0.1 on 0; 2 bo@deckbox 127.0.0.1
+-- ada leaves
+bo < presence 2 bo@deckbox 127.0.0.1
+bo > editing

@@ -1,0 +1,13 @@
+old < server version 3 oldest 2 host box you 1
+old > who old box 1
+old < done you're old@box, watching: the server is version 3, back to 2, and this client 1
+old > set 0 1 1 mine
+old < refused the server is version 3, back to 2, and this client 1: watching only
+new > who new box 4
+new < done you're new@box, watching: the server is version 3, back to 2, and this client 4
+new > insert 0 1 mine
+new < refused the server is version 3, back to 2, and this client 4: watching only
+bare > who bare box
+bare < refused say which version you speak: who, with speaks
+bare > set 0 1 1 mine
+bare < refused say who you are first: who, with a user and a host
