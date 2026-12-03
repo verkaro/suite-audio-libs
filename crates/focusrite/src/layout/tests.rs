@@ -204,3 +204,67 @@ fn a_layout_on_an_interface_without_its_parts_says_what_is_missing() {
     let e = Layout::of(Rig::ClarettPlus8Pre, Way::Internal).writes(&f, &now, &mixing).unwrap_err();
     assert!(e.0.iter().any(|m| m == "no LINE 7"), "{e}");
 }
+
+/// A gain as it is on the card: `mix` from 0, the mixer input from 1.
+fn gain(c: &mut Fake, f: &Focusrite, mix: usize, input: usize) -> i64 {
+    c.read(f.gains[mix][input - 1]).unwrap()[0]
+}
+
+#[test]
+fn with_a_talkback_the_cue_is_on_lines_3_and_4_and_the_talkback_in_no_mix() {
+    for r in RIGS {
+        let (mut c, f) = rig(r);
+        let l = Layout::of(r, Way::Internal).with_talkback();
+        // Mixes G and H hold something already: not carried out of LINE 3·4 unasked.
+        c.write(f.gains[6][0], &[f.gain(Some(0.0))]).unwrap();
+        l.apply(&mut c, &f).unwrap();
+        assert_eq!(plays(&mut c, &f, "LINE 3"), "Mix G");
+        assert_eq!(plays(&mut c, &f, "LINE 4"), "Mix H");
+        let input = l.talkback.unwrap();
+        assert_eq!(plays(&mut c, &f, &format!("MIXER {input}")), TALKBACK_SOURCE);
+        for m in 0..f.gains.len() {
+            assert_eq!(gain(&mut c, &f, m, input), f.gain_raw.0, "{r:?}: mix {m} hears the talkback");
+        }
+        // The tape return in the cue, left into G and right into H, and nothing else.
+        assert_eq!(gain(&mut c, &f, 6, 17), f.gain(Some(0.0)));
+        assert_eq!(gain(&mut c, &f, 7, 18), f.gain(Some(0.0)));
+        for i in 1..=15 {
+            assert_eq!(gain(&mut c, &f, 6, i), f.gain_raw.0, "{r:?}: MIXER {i} in the cue");
+        }
+        assert_eq!(l.apply(&mut c, &f).unwrap(), vec![], "{r:?}: written twice");
+    }
+}
+
+#[test]
+fn a_balance_given_to_the_cue_is_kept_when_the_layout_is_written_again() {
+    let (mut c, f) = rig(Rig::ClarettPlus8Pre);
+    let l = Layout::of(Rig::ClarettPlus8Pre, Way::Internal).with_talkback();
+    l.apply(&mut c, &f).unwrap();
+    c.write(f.gains[6][0], &[f.gain(Some(-6.0))]).unwrap();
+    assert_eq!(l.apply(&mut c, &f).unwrap(), vec![]);
+}
+
+#[test]
+fn the_talkback_is_never_played_by_an_output_or_heard_by_a_captured_mix() {
+    for r in RIGS {
+        let l = Layout::of(r, Way::Internal).with_talkback();
+        for (d, s) in &l.routes {
+            assert!(s != TALKBACK_SOURCE || d.starts_with("MIXER "), "{r:?}: {d} plays the talkback");
+            // The cue's mixes are captured by nothing: what's talked into them isn't recorded.
+            assert!(!d.starts_with("CAPTURE ") || (s != "Mix G" && s != "Mix H"), "{r:?}: {d} plays {s}");
+        }
+    }
+}
+
+#[test]
+fn only_the_8pre_gives_up_a_channels_live_input_and_only_the_internal_way_has_a_talkback() {
+    let l = Layout::of(Rig::ClarettPlus8Pre, Way::Internal).with_talkback();
+    assert_eq!((l.talkback, l.unheard()), (Some(16), Some(16)));
+    // Channel 16 is recorded all the same.
+    assert!(l.routes.iter().any(|(d, s)| d == "CAPTURE 18" && s == "ADAT 8"));
+    let l = Layout::of(Rig::Scarlett18i20, Way::Internal).with_talkback();
+    assert_eq!((l.talkback, l.unheard()), (Some(19), None));
+    for r in RIGS {
+        assert_eq!(Layout::of(r, Way::External).with_talkback(), Layout::of(r, Way::External));
+    }
+}

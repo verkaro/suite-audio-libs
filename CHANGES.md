@@ -4,6 +4,14 @@ What changed in an interface or a behaviour, newest first: a line for each, nami
 what a tool has to do about it. Read it before moving a pin. Begun 2026-11-07; for before that,
 the git log.
 
+## 2026-12-03
+
+- `as-focusrite`: **a layout with a remote talkback** (vkro's decision 11): `Layout::with_talkback`
+  (the internal way: a cue, Mix G·H on LINE 3·4, and `TALKBACK_SOURCE`, `PCM 19`, on a mixer
+  input, in no mix; the Clarett+ 8Pre's channel 16 gives up its live input for it), `unheard`,
+  `CUE`, and `Layout`'s new field `talkback`. `Layout::of` is as it was: nothing to do unless a
+  tool wants a talkback.
+
 ## 2026-12-02
 
 - `as-serve`: `hostname()`, this machine's name as one word, and `Who::here()`, this login on

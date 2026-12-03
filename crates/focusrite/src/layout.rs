@@ -14,6 +14,12 @@
 //! Analogue 1–8, 9–16 ADAT 1–8, then the return. No test signal is ever routed to a line or
 //! ADAT output (Warren, 2026-11-17): only S/PDIF 1 carries the loop.
 //!
+//! **With a remote talkback** ([`Layout::with_talkback`], vkro's decision 11, 2026-12-03), the
+//! internal way has a cue besides: Mix G·H on LINE 3·4, with the tape return, the sixteen at
+//! whatever balance it's given by hand (starting out of it), and [`TALKBACK_SOURCE`] on a mixer
+//! input, its gain off in every mix until the caller raises it. The Clarett+ 8Pre has no input
+//! to spare, so its channel 16 gives its live input up; it's still recorded.
+//!
 //! A layout is data ([`Layout::of`]) and what it takes to set it on a box as it is now
 //! ([`Layout::writes`]): only the controls that differ, so writing it twice writes nothing the
 //! second time. The mixer's gains go with their sources: a source moved to another mixer input
@@ -122,6 +128,11 @@ pub const LOOP_OUT: &str = "S/PDIF 1";
 /// The tape return's two playback channels, by name.
 pub const RETURN: [&str; 2] = ["PCM 1", "PCM 2"];
 
+/// The playback channel a remote talkback arrives on, by name.
+pub const TALKBACK_SOURCE: &str = "PCM 19";
+/// The cue's mono mixes (G and H) and the lines they play, in a layout with a talkback.
+pub const CUE: Monitor = Monitor { name: "CUE", pair: [6, 7], lines: [3, 4] };
+
 /// A monitor mix on the interface: a pair of its mono mixes (0 is Mix A) and the line outputs
 /// they play.
 #[derive(Clone, Debug, PartialEq)]
@@ -160,6 +171,8 @@ pub struct Layout {
     /// Each destination's source, by the router's names: (`CAPTURE 11`, `ADAT 1`),
     /// (`MIXER 17`, `PCM 1`), (`LINE 1`, `Mix A`).
     pub routes: Vec<(String, String)>,
+    /// With a remote talkback, the mixer input (from 1) that hears [`TALKBACK_SOURCE`].
+    pub talkback: Option<usize>,
 }
 
 /// One control to write, and what it is, for a log.
@@ -255,7 +268,39 @@ impl Layout {
         }
         set(LOOP_OUT.into(), LOOP_SOURCE.into());
         set("S/PDIF 2".into(), "Off".into());
-        Layout { rig, way, channels, monitors, routes: r }
+        Layout { rig, way, channels, monitors, routes: r, talkback: None }
+    }
+
+    /// This layout with a remote talkback and its cue (the module's words). The external way is
+    /// returned as it is: its outputs are the board's.
+    pub fn with_talkback(mut self) -> Layout {
+        if self.way != Way::Internal || self.talkback.is_some() {
+            return self;
+        }
+        let input = match self.rig {
+            Rig::ClarettPlus8Pre => 16,
+            Rig::Scarlett18i20 => 19,
+        };
+        let mixer = format!("MIXER {input}");
+        for (d, s) in &mut self.routes {
+            if *d == mixer {
+                *s = TALKBACK_SOURCE.into();
+            }
+            for side in 0..2 {
+                if *d == format!("LINE {}", CUE.lines[side]) {
+                    *s = Focusrite::mix_name(CUE.pair[side]);
+                }
+            }
+        }
+        self.monitors.push(CUE);
+        self.talkback = Some(input);
+        self
+    }
+
+    /// The channel whose live input the talkback has taken the place of in the mixer, if any:
+    /// recorded as ever, and in no mix.
+    pub fn unheard(&self) -> Option<usize> {
+        self.talkback.filter(|&i| i <= self.channels.len())
     }
 
     /// What an out plays while its channel's tape plays: the channel's playback channel
@@ -313,6 +358,15 @@ impl Layout {
             }
         }
         let returns = [f.source(RETURN[0]), f.source(RETURN[1])];
+        let talk = f.source(TALKBACK_SOURCE).filter(|_| self.talkback.is_some());
+        // A cue not yet on its lines starts with no channel in it, whatever its mixes held:
+        // nothing new comes out of an output unasked.
+        let new_cue = self.talkback.is_some()
+            && (0..2).any(|side| {
+                let dest = f.dest_named(&format!("LINE {}", CUE.lines[side]));
+                let k = dest.and_then(|d| all.iter().position(|x| *x == d));
+                k.and_then(|k| now.get(k)).copied() != f.source(&Focusrite::mix_name(CUE.pair[side]))
+            });
         for (i, &s) in next_inputs.iter().enumerate() {
             if inputs[i] != s {
                 out.push(Write {
@@ -333,6 +387,9 @@ impl Layout {
                     // The return: 0 dB into its side of each monitor's pair, off elsewhere.
                     Some(side) if self.monitors.iter().any(|mon| mon.pair[side] == m) => f.gain(Some(0.0)),
                     Some(_) => f.gain_raw.0,
+                    // The talkback is in no mix until the caller raises it.
+                    None if talk == Some(s) => f.gain_raw.0,
+                    None if new_cue && CUE.pair.contains(&m) => f.gain_raw.0,
                     None => was,
                 };
                 if row[i] != to {
