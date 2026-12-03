@@ -4,6 +4,12 @@ What changed in an interface or a behaviour, newest first: a line for each, nami
 what a tool has to do about it. Read it before moving a pin. Begun 2026-11-07; for before that,
 the git log.
 
+## 2026-12-02
+
+- `as-serve`: `hostname()`, this machine's name as one word, and `Who::here()`, this login on
+  it, for a server's `host` and a client's `who`. For folio taking the servers' contract. New:
+  nothing for a tool to do. callboard has its own of each, and may take these when next there.
+
 ## 2026-12-01
 
 - `as-serve`: **the servers' contract's common parts** (`RFC-serve-contract.md`, settled by

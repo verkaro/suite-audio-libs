@@ -24,6 +24,16 @@ impl Who {
     pub fn new(user: &str, host: &str) -> Result<Who, String> {
         Ok(Who { user: word("user", user)?, host: word("host", host)? })
     }
+
+    /// This login on this machine, as a panel or a command line says it: `USER`, else
+    /// `LOGNAME`, else `someone`, and [`hostname`].
+    pub fn here() -> Who {
+        let login = ["USER", "LOGNAME"]
+            .iter()
+            .find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()))
+            .unwrap_or_default();
+        Who { user: as_word(&login, "someone"), host: hostname() }
+    }
 }
 
 impl fmt::Display for Who {
@@ -38,6 +48,27 @@ fn is_word(s: &str) -> bool {
         && s.len() <= LONGEST
         && !s.contains('@')
         && !s.chars().any(|c| c.is_whitespace() || c.is_control())
+}
+
+/// This machine's name, from the kernel, as one word: for a server's `host` in its first
+/// message, and a client's in `who`. `somewhere` when it can't be had.
+pub fn hostname() -> String {
+    let said = std::fs::read_to_string("/proc/sys/kernel/hostname").unwrap_or_default();
+    as_word(said.trim(), "somewhere")
+}
+
+/// `s` made one word without `@`, as [`Who`] wants it: anything else in it is a `-`, and it's cut
+/// at the longest. `or` when there's nothing.
+fn as_word(s: &str, or: &str) -> String {
+    let odd = |c: char| c == '@' || c.is_whitespace() || c.is_control();
+    let mut out = String::new();
+    for c in s.chars().map(|c| if odd(c) { '-' } else { c }) {
+        if out.len() + c.len_utf8() > LONGEST {
+            break;
+        }
+        out.push(c);
+    }
+    if out.is_empty() { or.to_string() } else { out }
 }
 
 fn word(key: &str, s: &str) -> Result<String, String> {
@@ -225,6 +256,15 @@ mod tests {
         assert!(Who::new("", "tablet").is_err());
         assert!(Who::new("zed", &"x".repeat(65)).is_err());
         assert!(Who::new("zed", "tab\u{7}").is_err());
+    }
+
+    #[test]
+    fn here_is_always_a_who() {
+        let w = Who::here();
+        assert_eq!(Who::new(&w.user, &w.host).unwrap(), w);
+        assert_eq!(as_word("ada lovelace@home", "x"), "ada-lovelace-home");
+        assert_eq!(as_word("", "someone"), "someone");
+        assert_eq!(as_word(&"é".repeat(40), "x"), "é".repeat(32), "cut at a character");
     }
 
     #[test]

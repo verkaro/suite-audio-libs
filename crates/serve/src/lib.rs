@@ -20,7 +20,7 @@
 //!
 //! The servers' contract (`RFC-serve-contract.md`, 2026-12-01) is held here in its common parts,
 //! for a tool to keep in its own state: [`Who`] and [`May`], who a client is and whether it may
-//! change things; [`Versions`], the versions served fully; [`People`], each client's bookkeeping
+//! change things ([`Who::here`] and [`hostname`] for a client's and a server's own); [`Versions`], the versions served fully; [`People`], each client's bookkeeping
 //! and presence; [`stale`], a stale refusal's words; [`Watch`], files changed under the server;
 //! and, with the `kit` feature, [`kit`], two clients and a transcript for a tool's tests.
 
@@ -48,7 +48,7 @@ mod who;
 
 pub use people::{People, Present};
 pub use watch::Watch;
-pub use who::{By, May, Versions, Who, stale, when};
+pub use who::{By, May, Versions, Who, hostname, stale, when};
 
 /// How many messages can wait for one client.
 pub const QUEUE: usize = 256;
